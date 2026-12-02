@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#dc297a" />
+  <meta name="description" content="A small interactive puzzle to complete the character NGUYỆN." />
+  <title>NGUYỆN — A small ritual</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page" id="puzzle-page">
+    <header class="topline" aria-label="Page title">
+      <span>NGUYỆN</span>
+      <span>01 / 02</span>
+    </header>
+
+    <section class="puzzle" aria-labelledby="puzzle-heading">
+      <div class="copy">
+        <span class="eyebrow">A SMALL RITUAL</span>
+        <h1 id="puzzle-heading">Bring the pieces together.</h1>
+        <p id="instruction">Drag the wandering strokes towards the other half.</p>
+      </div>
+
+      <div class="scene" id="scene" aria-label="Puzzle to assemble the Chinese character" >
+        <div class="art" id="art">
+          <img class="piece fixed" src="assets/fixed.png" alt="Fixed first part of the character" draggable="false" />
+          <div class="movable" id="movable" role="button" tabindex="0" aria-label="Floating second piece. Drag it toward the fixed part, or use arrow keys, then Enter to join.">
+            <img class="piece floating" id="floating" src="assets/floating.png" alt="" draggable="false" />
+          </div>
+          <img class="piece finished" id="finished" src="assets/complete.png" alt="Completed character NGUYỆN" draggable="false" />
+        </div>
+      </div>
+
+      <div class="bottom-content" aria-live="polite">
+        <div class="pending" id="pending">
+          <span class="dot" aria-hidden="true"></span>
+          <span>DRAG TO CONNECT</span>
+        </div>
+        <div class="success" id="success" hidden>
+          <span class="success-label">CONNECTED</span>
+          <p>Every wish begins with a gesture.</p>
+
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>AN INTERACTIVE INTRODUCTION</span>
+      <span>願 · NGUYỆN</span>
+    </footer>
+  </main>
+  <main class="page wish-page" id="wish-page" lang="vi" hidden>
+    <header class="topline"><span>NGUYỆN</span><span>02 / 02</span></header>
+    <section class="wish-content" aria-labelledby="wish-heading">
+      <form class="wish-form" id="wish-form">
+        <h1 id="wish-heading" tabindex="-1">Nếu là bạn,<br>bạn sẽ nguyện điều gì?</h1>
+        <label class="sr-only" for="wish-input">Lời nguyện của bạn</label>
+        <textarea id="wish-input" placeholder="Viết lời nguyện của bạn..." rows="4" maxlength="280" required></textarea>
+        <button class="send" type="submit">Gửi <span aria-hidden="true">↑</span></button>
+      </form>
+      <div class="wish-released" id="wish-released" hidden>
+        <p id="released-heading" tabindex="-1">Lời nguyện đã theo làn khói.</p>
+        <button id="wish-again" type="button">Gửi một lời nguyện khác</button>
+      </div>
+    </section>
+    <div class="wish-overlay" id="wish-overlay" aria-hidden="true" hidden></div>
+    <footer class="footer"><span>HÌNH HÀI CỦA NHỮNG ĐIỀU GỬI GẮM</span><span>願 · NGUYỆN</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+:root{color-scheme:light;--pink:#dc297a;--ink:#fff7fb;--muted:rgba(255,247,251,.72)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--pink)}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);overflow-x:hidden}
+button{font:inherit}
+.page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));position:relative;isolation:isolate}
+.topline,.footer{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:10px;letter-spacing:.16em;font-weight:700}
+.topline{position:relative;z-index:2}
+.footer{margin-top:auto;color:var(--muted);font-size:8px;letter-spacing:.09em;line-height:1.5}
+.puzzle{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0 12px}
+.copy{text-align:center;position:relative;z-index:2}
+.eyebrow,.success-label{font-size:10px;font-weight:700;letter-spacing:.28em}
+h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;letter-spacing:-.045em;font-weight:500}
+.copy p{font-size:13px;color:var(--muted);margin:0 auto;max-width:300px;line-height:1.5}
+.scene{position:relative;width:100%;flex:1 0 auto;min-height:clamp(250px,51svh,530px);margin:8px auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.art{position:absolute;left:50%;top:50%;width:min(53vw,24svh,245px);aspect-ratio:690/650;transform:translate(-50%,-50%)}
+.piece,.movable{position:absolute;inset:0;width:100%;height:100%}
+.piece{object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.fixed{opacity:1}
+.movable{cursor:grab;touch-action:none;will-change:transform;outline:none}
+.movable:active{cursor:grabbing}
+.movable:focus-visible{outline:1px dashed rgba(255,255,255,.85);outline-offset:-6px}
+.floating{animation:float 3.8s ease-in-out infinite alternate;filter:drop-shadow(0 6px 9px rgba(65,1,92,.09))}
+.movable.dragging .floating{animation:none;filter:none}
+.finished{opacity:0;transition:opacity .55s ease;transform:scale(.985)}
+.art.solved .finished{opacity:1;transform:scale(1);transition:opacity .55s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
+.art.solved .fixed,.art.solved .movable{opacity:0;pointer-events:none;transition:opacity .22s ease}
+.bottom-content{text-align:center;min-height:56px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;position:relative;z-index:2}
+.pending{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:10px;letter-spacing:.18em;font-weight:700}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:pulse 1.7s infinite}
+.success p{font-size:15px;margin:9px 0 14px;letter-spacing:-.02em}
+.success button{border:1px solid rgba(255,255,255,.65);border-radius:40px;color:white;background:transparent;padding:10px 19px;cursor:pointer;font-size:12px;transition:background .2s,color .2s}
+.success button:hover{background:white;color:var(--pink)}
+.success button span{margin-left:12px}
+[hidden]{display:none!important}
+@keyframes float{0%{transform:translate(-7px,-7px) rotate(-2deg)}100%{transform:translate(8px,8px) rotate(2deg)}}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){.floating,.dot{animation:none!important}*,*::before,*::after{transition-duration:.01ms!important}}
+
+
+/* Second screen — a private, digital wish ritual. */
+:root{--blue:#0066ef}
+html,body{transition:background .65s ease}
+body.wish-mode,html.wish-mode{background:var(--blue)}
+.page{transition:opacity .38s ease}
+.page.leaving{opacity:0;pointer-events:none}
+.wish-page{min-height:100svh;background:var(--blue);overflow:hidden;animation:arrive .7s ease both}
+.wish-content{flex:1;display:grid;place-items:center;position:relative;min-height:0;padding:28px 0;z-index:1}
+.wish-form,.wish-released{grid-area:1/1;width:min(100%,480px);text-align:center}
+.wish-form h1,.wish-released h2{font-size:clamp(27px,8vw,42px);line-height:1.16;letter-spacing:-.055em;font-weight:500;margin:0 0 28px;outline:none}
+.wish-form textarea{width:100%;min-height:144px;padding:18px;border:1px solid rgba(255,255,255,.65);border-radius:2px;background:rgba(255,255,255,.065);color:white;font:inherit;font-size:18px;line-height:1.55;resize:none;outline:none;display:block;transition:background .2s,border-color .2s}
+.wish-form textarea::placeholder{color:rgba(255,255,255,.63)}
+.wish-form textarea:focus{border-color:white;background:rgba(255,255,255,.11)}
+.send{display:inline-flex;align-items:center;justify-content:center;gap:42px;margin-top:21px;padding:14px 26px;min-height:48px;min-width:116px;border:1px solid white;border-radius:40px;background:white;color:var(--blue);cursor:pointer;font-size:15px;font-weight:600;transition:opacity .2s,transform .2s}
+.send:hover{transform:translateY(-2px)}
+.send span{font-size:19px;font-weight:400}
+.wish-form.releasing{opacity:0;pointer-events:none;transition:opacity .42s ease}
+.wish-form.releasing textarea{color:transparent;border-color:transparent;background:transparent}
+.wish-page .footer,.wish-page .topline{z-index:3;position:relative}
+.wish-released{animation:arrive 1.25s ease both}
+.wish-released h2{margin-bottom:16px}
+.wish-released p{font-size:16px;line-height:1.5;color:var(--muted);margin:0 0 30px}
+.wish-released button{border:0;border-bottom:1px solid rgba(255,255,255,.6);background:none;color:white;cursor:pointer;font-size:13px;padding:12px 0;min-height:44px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.wish-page,.wish-released{animation:none}.page{transition:none}}
+
+
+
+/* Center the wish in the viewport before dissolving its letterforms. */
+.wish-overlay{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;overflow:hidden;padding:24px}
+.wish-phrase{width:fit-content;max-width:min(86vw,760px);text-align:center;font-size:clamp(23px,7vw,34px);font-weight:500;line-height:1.5;letter-spacing:-.02em;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere;animation:phraseAppear .3s ease both}
+.wish-phrase.shaking{animation:phraseShake .65s linear both}
+.wish-word{display:inline-block;white-space:nowrap;max-width:100%}
+.wish-letter{display:inline-block;white-space:pre;transform-origin:center;vertical-align:baseline}
+.wish-phrase.dissolving .wish-letter{animation:letterSmoke 3.45s linear both;animation-delay:var(--delay)}
+@keyframes phraseAppear{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+@keyframes phraseShake{0%,100%{transform:translate(0,0)} 10%,30%,50%,70%,90%{transform:translate(-3px,1px) rotate(-.35deg)} 20%,40%,60%,80%{transform:translate(3px,-1px) rotate(.35deg)}}
+@keyframes letterSmoke{
+  0%{transform:translate(0,0) scale(1);opacity:1;filter:blur(0)}
+  23%{transform:translate(var(--split-x),var(--split-y)) rotate(var(--angle)) scale(1);opacity:1;filter:blur(0)}
+  48%{transform:translate(var(--mid-x),var(--mid-y)) rotate(var(--angle)) scale(1.35);opacity:.82;filter:blur(.5px)}
+  73%{transform:translate(var(--high-x),var(--high-y)) rotate(var(--angle)) scale(1.85);opacity:.38;filter:blur(4px)}
+  100%{transform:translate(var(--end-x),var(--end-y)) rotate(var(--angle)) scale(2.65);opacity:0;filter:blur(15px)}
+}
+@media(prefers-reduced-motion:reduce){.wish-phrase,.wish-phrase .wish-letter{animation:none!important}}
+
+/* Larger screens enhance the mobile-first composition. */
+@media(min-width:700px){
+  .page{padding:clamp(24px,3.2vw,44px)}
+  .puzzle{padding:34px 0 14px}
+  .scene{min-height:clamp(350px,60svh,640px);margin:0 auto}
+  .art{width:min(510px,46vw,49svh)}
+  h1{font-size:clamp(30px,3.2vw,37px)}
+  .copy p{max-width:none;font-size:14px}
+  .bottom-content{min-height:70px}
+  .footer{font-size:9px;letter-spacing:.16em}
+  .wish-form h1{font-size:clamp(36px,5vw,54px);margin-bottom:36px}
+  .wish-form textarea{min-height:152px;padding:22px 24px;font-size:20px}
+  .wish-phrase{max-width:min(78vw,760px);font-size:clamp(34px,4.1vw,48px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .puzzle{padding:12px 0 8px}
+  .scene{min-height:190px}
+  .art{width:min(28vw,34svh,240px)}
+  .wish-content{padding:16px 0}
+  .wish-form h1{font-size:26px;margin-bottom:12px}
+  .wish-form textarea{min-height:96px;height:96px}
+}
