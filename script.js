@@ -7,6 +7,9 @@
   const instruction = document.getElementById('instruction');
   const puzzlePage = document.getElementById('puzzle-page');
   const wishPage = document.getElementById('wish-page');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  const puzzleThemeColor = themeColor.content;
+  const puzzleInstruction = instruction.textContent;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Spawn distance as a fraction of artwork dimensions.
@@ -98,7 +101,7 @@
         puzzlePage.hidden = true;
         document.documentElement.classList.add('wish-mode');
         document.body.classList.add('wish-mode');
-        document.querySelector('meta[name="theme-color"]').content = '#0066ef';
+        themeColor.content = '#063fe5';
         wishPage.hidden = false;
         window.scrollTo(0, 0);
         document.getElementById('wish-heading').focus({preventScroll:true});
@@ -109,6 +112,25 @@
   function closeEnough() {
     return Math.hypot(position.x, position.y) <= (touchInput.matches ? 0.26 : SNAP_DISTANCE);
   }
+
+  document.getElementById('back-to-puzzle').addEventListener('click', () => {
+    wishPage.hidden = true;
+    document.documentElement.classList.remove('wish-mode');
+    document.body.classList.remove('wish-mode');
+    themeColor.content = puzzleThemeColor;
+    puzzlePage.hidden = false;
+    puzzlePage.classList.remove('leaving');
+    art.classList.remove('solved');
+    pending.hidden = false;
+    success.hidden = true;
+    instruction.textContent = puzzleInstruction;
+    movable.tabIndex = 0;
+    solved = false;
+    position = randomSpawn();
+    render();
+    window.scrollTo(0, 0);
+    movable.focus({preventScroll:true});
+  });
 
   movable.addEventListener('pointerdown', event => {
     if (solved || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -189,7 +211,7 @@
     overlay.hidden = true;
     form.hidden = true;
     released.hidden = false;
-    releasedHeading.focus({preventScroll:true});
+    if (releasedHeading.getClientRects().length) releasedHeading.focus({preventScroll:true});
     busy = false;
   }
 

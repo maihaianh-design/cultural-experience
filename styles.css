@@ -1,7 +1,20 @@
+@font-face{
+  font-family:Danta;
+  src:url("BTDanta-Medium.otf") format("opentype");
+  font-weight:500;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Helvetica Neue";
+  src:url("HelveticaNeueMedium.otf") format("opentype");
+  font-weight:500;
+  font-display:swap;
+}
 :root{color-scheme:light;--pink:#dc297a;--ink:#fff7fb;--muted:rgba(255,247,251,.72)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--pink)}
-body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);overflow-x:hidden}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;color:var(--ink);overflow-x:hidden}
+h1,.topline > span:first-child,.wish-brand,#released-heading{font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif}
 button{font:inherit}
 .page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));position:relative;isolation:isolate}
 .topline,.footer{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:10px;letter-spacing:.16em;font-weight:700}
@@ -39,7 +52,7 @@ h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;letter-sp
 
 
 /* Second screen — a private, digital wish ritual. */
-:root{--blue:#0066ef}
+:root{--blue:#063fe5}
 html,body{transition:background .65s ease}
 body.wish-mode,html.wish-mode{background:var(--blue)}
 .page{transition:opacity .38s ease}
@@ -57,6 +70,9 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 .wish-form.releasing{opacity:0;pointer-events:none;transition:opacity .42s ease}
 .wish-form.releasing textarea{color:transparent;border-color:transparent;background:transparent}
 .wish-page .footer,.wish-page .topline{z-index:3;position:relative}
+.wish-nav{display:flex;align-items:center}
+.back{display:grid;place-items:center;width:44px;height:44px;margin-left:-12px;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.back:hover,.back:focus-visible{color:var(--ink)}
 .wish-released{animation:arrive 1.25s ease both}
 .wish-released h2{margin-bottom:16px}
 .wish-released p{font-size:16px;line-height:1.5;color:var(--muted);margin:0 0 30px}
