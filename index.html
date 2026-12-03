@@ -1,53 +1,49 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#dc297a" />
-  <meta name="description" content="A small interactive puzzle to complete the character NGUYỆN." />
-  <title>NGUYỆN — A small ritual</title>
+  <meta name="description" content="Ghép lại chữ Nguyện, rồi gửi một lời theo làn khói." />
+  <title>Nguyện - lớp nghĩa cuối cùng</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="script.js" defer></script>
 </head>
 <body>
   <main class="page" id="puzzle-page">
-    <header class="topline" aria-label="Page title">
+    <header class="topline" aria-label="Tiêu đề trang">
       <span>NGUYỆN</span>
       <span>01 / 02</span>
     </header>
 
     <section class="puzzle" aria-labelledby="puzzle-heading">
       <div class="copy">
-        <span class="eyebrow">A SMALL RITUAL</span>
-        <h1 id="puzzle-heading">Bring the pieces together.</h1>
-        <p id="instruction">Drag the wandering strokes towards the other half.</p>
+        <span class="eyebrow">MỘT NGHI THỨC NHỎ</span>
+        <h1 id="puzzle-heading">Nguyện - lớp nghĩa cuối cùng</h1>
+        <p id="instruction">Kéo nét chữ đang trôi về khớp với phần còn lại.</p>
       </div>
 
-      <div class="scene" id="scene" aria-label="Puzzle to assemble the Chinese character" >
+      <div class="scene" id="scene" aria-label="Trò ghép chữ Nguyện" >
         <div class="art" id="art">
-          <img class="piece fixed" src="assets/fixed.png" alt="Fixed first part of the character" draggable="false" />
-          <div class="movable" id="movable" role="button" tabindex="0" aria-label="Floating second piece. Drag it toward the fixed part, or use arrow keys, then Enter to join.">
+          <img class="piece fixed" src="assets/fixed.png" alt="Phần cố định của chữ Nguyện" draggable="false" />
+          <div class="movable" id="movable" role="button" tabindex="0" aria-label="Nét chữ đang trôi. Kéo nét về phía phần cố định, hoặc dùng các phím mũi tên rồi nhấn Enter để ghép.">
             <img class="piece floating" id="floating" src="assets/floating.png" alt="" draggable="false" />
           </div>
-          <img class="piece finished" id="finished" src="assets/complete.png" alt="Completed character NGUYỆN" draggable="false" />
+          <img class="piece finished" id="finished" src="assets/complete.png" alt="Chữ Nguyện đã ghép xong" draggable="false" />
         </div>
       </div>
 
       <div class="bottom-content" aria-live="polite">
-        <div class="pending" id="pending">
-          <span class="dot" aria-hidden="true"></span>
-          <span>DRAG TO CONNECT</span>
-        </div>
         <div class="success" id="success" hidden>
-          <span class="success-label">CONNECTED</span>
-          <p>Every wish begins with a gesture.</p>
+          <span class="success-label">ĐÃ KHỚP</span>
+          <p>Một lời nguyện bắt đầu từ một nét.</p>
 
         </div>
       </div>
     </section>
 
     <footer class="footer">
-      <span>AN INTERACTIVE INTRODUCTION</span>
+      <span>HÌNH HÀI CỦA NHỮNG ĐIỀU GỬI GẮM</span>
       <span>願 · NGUYỆN</span>
     </footer>
   </main>

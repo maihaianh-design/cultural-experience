@@ -32,6 +32,8 @@ h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weig
 .fixed{opacity:1}
 .movable{cursor:grab;touch-action:none;will-change:transform;outline:none}
 .movable:active{cursor:grabbing}
+#puzzle-page :is(.topline,.footer,.copy,.bottom-content){pointer-events:none}
+#puzzle-page .bottom-content button{pointer-events:auto}
 .movable:focus-visible{outline:1px dashed rgba(255,255,255,.85);outline-offset:-6px}
 .floating{animation:float 3.8s ease-in-out infinite alternate;filter:drop-shadow(0 6px 9px rgba(65,1,92,.09))}
 .movable.dragging .floating{animation:none;filter:none}
@@ -39,16 +41,13 @@ h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weig
 .art.solved .finished{opacity:1;transform:scale(1);transition:opacity .55s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
 .art.solved .fixed,.art.solved .movable{opacity:0;pointer-events:none;transition:opacity .22s ease}
 .bottom-content{text-align:center;min-height:56px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;position:relative;z-index:2}
-.pending{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:10px;letter-spacing:.18em;font-weight:700}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:pulse 1.7s infinite}
 .success p{font-size:15px;margin:9px 0 14px;letter-spacing:-.02em}
 .success button{border:1px solid rgba(255,255,255,.65);border-radius:40px;color:white;background:transparent;padding:10px 19px;cursor:pointer;font-size:12px;transition:background .2s,color .2s}
 .success button:hover{background:white;color:var(--pink)}
 .success button span{margin-left:12px}
 [hidden]{display:none!important}
 @keyframes float{0%{transform:translate(-7px,-7px) rotate(-2deg)}100%{transform:translate(8px,8px) rotate(2deg)}}
-@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
-@media(prefers-reduced-motion:reduce){.floating,.dot{animation:none!important}*,*::before,*::after{transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.floating{animation:none!important}*,*::before,*::after{transition-duration:.01ms!important}}
 
 
 /* Second screen — a private, digital wish ritual. */
@@ -60,7 +59,9 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 .wish-page{min-height:100svh;background:var(--blue);overflow:hidden;animation:arrive .7s ease both}
 .wish-content{flex:1;display:grid;place-items:center;position:relative;min-height:0;padding:28px 0;z-index:1}
 .wish-form,.wish-released{grid-area:1/1;width:min(100%,480px);text-align:center}
-.wish-form h1,.wish-released h2{font-size:clamp(27px,8vw,42px);line-height:1.16;font-weight:500;margin:0 0 28px;outline:none}
+.wish-form{container-type:inline-size}
+.wish-form h1,.wish-released h2{line-height:1.16;font-weight:500;margin:0 0 28px;outline:none}
+.wish-form h1{font-size:min(36px,6.5vw);font-size:min(36px,7.4cqw)}
 .wish-form textarea{width:100%;min-height:144px;padding:18px;border:1px solid rgba(255,255,255,.65);border-radius:2px;background:rgba(255,255,255,.065);color:white;font:inherit;font-size:18px;line-height:1.55;resize:none;outline:none;display:block;transition:background .2s,border-color .2s}
 .wish-form textarea::placeholder{color:rgba(255,255,255,.63)}
 .wish-form textarea:focus{border-color:white;background:rgba(255,255,255,.11)}
@@ -111,7 +112,7 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
   .copy p{max-width:none;font-size:14px}
   .bottom-content{min-height:70px}
   .footer{font-size:9px;letter-spacing:.16em}
-  .wish-form h1{font-size:clamp(36px,5vw,54px);margin-bottom:36px}
+  .wish-form h1{margin-bottom:36px}
   .wish-form textarea{min-height:152px;padding:22px 24px;font-size:20px}
   .wish-phrase{max-width:min(78vw,760px);font-size:clamp(34px,4.1vw,48px)}
 }
@@ -120,6 +121,6 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
   .scene{min-height:190px}
   .art{width:min(28vw,34svh,240px)}
   .wish-content{padding:16px 0}
-  .wish-form h1{font-size:26px;margin-bottom:12px}
+  .wish-form h1{font-size:min(26px,6.5vw);font-size:min(26px,7.4cqw);margin-bottom:12px}
   .wish-form textarea{min-height:96px;height:96px}
 }

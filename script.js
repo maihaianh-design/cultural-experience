@@ -1,8 +1,6 @@
 (() => {
   const art = document.getElementById('art');
   const movable = document.getElementById('movable');
-  const scene = document.getElementById('scene');
-  const pending = document.getElementById('pending');
   const success = document.getElementById('success');
   const instruction = document.getElementById('instruction');
   const puzzlePage = document.getElementById('puzzle-page');
@@ -12,26 +10,24 @@
   const puzzleInstruction = instruction.textContent;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Spawn distance as a fraction of artwork dimensions.
-  // We now force the floating piece to start in the OUTER zone,
-  // so it feels clearly separated from the fixed piece.
-  const MIN_SPAWN_DISTANCE = 0.95;
+  const MIN_SPAWN_DISTANCE = 0.55;
   const SNAP_DISTANCE = 0.20;
   const touchInput = window.matchMedia('(pointer: coarse)');
   let position = { x: 0, y: 0 };
-  let previousSpawn = null;
   let pointer = null;
   let solved = false;
 
-  function spawnBounds() {
-    const stage = scene.getBoundingClientRect();
+  function movementBounds() {
     const rect = art.getBoundingClientRect();
     const margin = 18;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight;
+    // Use the visible stroke bounds inside the transparent image.
     return {
-      minX: (stage.left + margin - rect.left) / rect.width - 117 / 690,
-      maxX: (stage.right - margin - rect.left) / rect.width - 630 / 690,
-      minY: (stage.top + margin - rect.top) / rect.height - 135 / 650,
-      maxY: (stage.bottom - margin - rect.top) / rect.height - 639 / 650
+      minX: (margin - rect.left) / rect.width - 117 / 690,
+      maxX: (viewportWidth - margin - rect.left) / rect.width - 630 / 690,
+      minY: (margin - rect.top) / rect.height - 135 / 650,
+      maxY: (viewportHeight - margin - rect.top) / rect.height - 639 / 650
     };
   }
 
@@ -40,43 +36,24 @@
   }
 
   function randomSpawn() {
-    const b = spawnBounds();
-    const candidates = [];
-    let farthest = { x: 0, y: 0, score: -Infinity };
+    const b = movementBounds();
+    let farthest = { x: 0, y: 0 };
+    let farthestDistance = -Infinity;
 
-    for (let i = 0; i < 500; i++) {
+    for (let i = 0; i < 100; i++) {
       const candidate = {
         x: randomBetween(b.minX, b.maxX),
         y: randomBetween(b.minY, b.maxY)
       };
       const distance = Math.hypot(candidate.x, candidate.y);
-      const edgeBias = Math.max(Math.abs(candidate.x), Math.abs(candidate.y));
-      const separation = previousSpawn
-        ? Math.hypot(candidate.x - previousSpawn.x, candidate.y - previousSpawn.y)
-        : 1;
-      const score = distance + edgeBias * 0.4 + separation * 0.1;
-
-      if (score > farthest.score) {
-        farthest = { ...candidate, score };
-      }
-
-      // Prefer candidates that are clearly away from the center and sit in the outer zone.
-      if (distance >= MIN_SPAWN_DISTANCE && edgeBias >= 0.58 && separation >= 0.20) {
-        candidates.push({ ...candidate, score });
+      if (distance >= MIN_SPAWN_DISTANCE) return candidate;
+      if (distance > farthestDistance) {
+        farthest = candidate;
+        farthestDistance = distance;
       }
     }
 
-    let choice;
-    if (candidates.length) {
-      candidates.sort((a, b) => b.score - a.score);
-      const pool = candidates.slice(0, Math.min(12, candidates.length));
-      choice = pool[Math.floor(Math.random() * pool.length)];
-    } else {
-      choice = farthest;
-    }
-
-    previousSpawn = { x: choice.x, y: choice.y };
-    return previousSpawn;
+    return farthest;
   }
 
   function render() {
@@ -91,9 +68,8 @@
     position = { x: 0, y: 0 };
     render();
     art.classList.add('solved');
-    pending.hidden = true;
     success.hidden = false;
-    instruction.textContent = 'The character is whole.';
+    instruction.textContent = 'Nét đi lạc đã tìm được chỗ.';
     movable.tabIndex = -1;
     setTimeout(() => {
       puzzlePage.classList.add('leaving');
@@ -121,14 +97,13 @@
     puzzlePage.hidden = false;
     puzzlePage.classList.remove('leaving');
     art.classList.remove('solved');
-    pending.hidden = false;
     success.hidden = true;
     instruction.textContent = puzzleInstruction;
     movable.tabIndex = 0;
     solved = false;
+    window.scrollTo(0, 0);
     position = randomSpawn();
     render();
-    window.scrollTo(0, 0);
     movable.focus({preventScroll:true});
   });
 
@@ -153,7 +128,7 @@
     if (!pointer || pointer.id !== event.pointerId || solved) return;
     position.x = pointer.originalX + (event.clientX - pointer.startX) / pointer.width;
     position.y = pointer.originalY + (event.clientY - pointer.startY) / pointer.height;
-    const b = spawnBounds();
+    const b = movementBounds();
     position.x = Math.max(b.minX, Math.min(b.maxX, position.x));
     position.y = Math.max(b.minY, Math.min(b.maxY, position.y));
     render();
@@ -187,7 +162,7 @@
   render();
   window.addEventListener('resize', () => {
     if (solved || pointer) return;
-    const b = spawnBounds();
+    const b = movementBounds();
     position.x = Math.max(b.minX, Math.min(b.maxX, position.x));
     position.y = Math.max(b.minY, Math.min(b.maxY, position.y));
     render();
