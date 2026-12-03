@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--pink)}
 body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;color:var(--ink);overflow-x:hidden}
-h1,.topline > span:first-child,.wish-brand,#released-heading{font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif}
+h1,.topline > span:first-child,.wish-brand,#released-heading{font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em}
 button{font:inherit}
 .page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));position:relative;isolation:isolate}
 .topline,.footer{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:10px;letter-spacing:.16em;font-weight:700}
@@ -23,7 +23,7 @@ button{font:inherit}
 .puzzle{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0 12px}
 .copy{text-align:center;position:relative;z-index:2}
 .eyebrow,.success-label{font-size:10px;font-weight:700;letter-spacing:.28em}
-h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;letter-spacing:-.045em;font-weight:500}
+h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weight:500}
 .copy p{font-size:13px;color:var(--muted);margin:0 auto;max-width:300px;line-height:1.5}
 .scene{position:relative;width:100%;flex:1 0 auto;min-height:clamp(250px,51svh,530px);margin:8px auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .art{position:absolute;left:50%;top:50%;width:min(53vw,24svh,245px);aspect-ratio:690/650;transform:translate(-50%,-50%)}
@@ -60,7 +60,7 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 .wish-page{min-height:100svh;background:var(--blue);overflow:hidden;animation:arrive .7s ease both}
 .wish-content{flex:1;display:grid;place-items:center;position:relative;min-height:0;padding:28px 0;z-index:1}
 .wish-form,.wish-released{grid-area:1/1;width:min(100%,480px);text-align:center}
-.wish-form h1,.wish-released h2{font-size:clamp(27px,8vw,42px);line-height:1.16;letter-spacing:-.055em;font-weight:500;margin:0 0 28px;outline:none}
+.wish-form h1,.wish-released h2{font-size:clamp(27px,8vw,42px);line-height:1.16;font-weight:500;margin:0 0 28px;outline:none}
 .wish-form textarea{width:100%;min-height:144px;padding:18px;border:1px solid rgba(255,255,255,.65);border-radius:2px;background:rgba(255,255,255,.065);color:white;font:inherit;font-size:18px;line-height:1.55;resize:none;outline:none;display:block;transition:background .2s,border-color .2s}
 .wish-form textarea::placeholder{color:rgba(255,255,255,.63)}
 .wish-form textarea:focus{border-color:white;background:rgba(255,255,255,.11)}
