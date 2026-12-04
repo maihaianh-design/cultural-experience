@@ -194,11 +194,13 @@
   const gesturePage = document.getElementById('gesture-page');
   const mapPage = document.getElementById('map-page');
   const overlay = document.getElementById('wish-overlay');
+  const reflection = document.getElementById('wish-reflection');
   const stage = document.getElementById('gesture-stage');
   for (const pose of stage.querySelectorAll('.hands img')) {
     pose.decode?.().catch(() => {});
   }
   const connections = document.getElementById('connections');
+  const gestureInstruction = document.getElementById('gesture-instruction');
   const bubbles = [...connections.querySelectorAll('.word-bubble')];
   const canvas = document.getElementById('connection-lines');
   const line = canvas.getContext('2d');
@@ -219,6 +221,7 @@
     clearTimeout(releaseTimer);
     overlay.replaceChildren();
     overlay.hidden = true;
+    reflection.hidden = true;
     form.classList.remove('releasing');
     form.inert = false;
     busy = false;
@@ -238,6 +241,7 @@
     stage.classList.add('joining');
     connections.classList.remove('fading');
     connections.hidden = true;
+    gestureInstruction.hidden = true;
     clearConnectionHint();
     openMap.hidden = true;
     skipGesture.hidden = false;
@@ -249,6 +253,7 @@
     gestureTimer = setTimeout(() => {
       stage.classList.remove('joining');
       connections.hidden = false;
+      gestureInstruction.hidden = false;
       drawConnections();
       scheduleConnectionHint();
     }, reduced.matches ? 0 : 1450);
@@ -305,27 +310,35 @@
 
   function scheduleConnectionHint() {
     clearConnectionHint();
-    hintTimer = setTimeout(() => {
-      if (drag || connections.hidden || connected === bubbles.length) return;
-      if (reduced.matches) {
-        hintProgress = bubbles.length - 1;
+    hintTimer = setTimeout(playConnectionHint, 10000);
+  }
+
+  function playConnectionHint() {
+    if (drag || connections.hidden || connected === bubbles.length) return;
+    if (reduced.matches) {
+      hintProgress = bubbles.length - 1;
+      drawConnections();
+      hintTimer = setTimeout(() => {
+        hintProgress = null;
         drawConnections();
-        hintTimer = setTimeout(() => {
-          hintProgress = null;
-          drawConnections();
-        }, 2000);
-        return;
+        hintTimer = setTimeout(playConnectionHint, 8000);
+      }, 2000);
+      return;
+    }
+    let started;
+    function trace(now) {
+      started ??= now;
+      const elapsed = now - started;
+      hintProgress = elapsed < 3500 ? elapsed / 625 : null;
+      drawConnections();
+      if (hintProgress === null) {
+        hintFrame = undefined;
+        hintTimer = setTimeout(playConnectionHint, 6500);
+      } else {
+        hintFrame = requestAnimationFrame(trace);
       }
-      let started;
-      function trace(now) {
-        started ??= now;
-        const elapsed = now - started;
-        hintProgress = elapsed < 3500 ? elapsed / 625 : null;
-        drawConnections();
-        hintFrame = hintProgress === null ? undefined : requestAnimationFrame(trace);
-      }
-      hintFrame = requestAnimationFrame(trace);
-    }, 20000);
+    }
+    hintFrame = requestAnimationFrame(trace);
   }
 
   function connectWord(bubble) {
@@ -337,6 +350,7 @@
     if (connected === bubbles.length) {
       clearConnectionHint();
       drag = null;
+      gestureInstruction.hidden = true;
       connections.classList.add('fading');
       gestureTimer = setTimeout(() => {
         connections.hidden = true;
@@ -353,10 +367,11 @@
 
   connections.addEventListener('pointerdown', event => {
     const bubble = event.target.closest('.word-bubble');
-    if (drag || connected === bubbles.length || event.button !== 0 ||
-        !bubble || (bubble !== bubbles[connected] && bubble !== bubbles[connected - 1])) return;
-    drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    if (drag || connected === bubbles.length || event.button !== 0) return;
     scheduleConnectionHint();
+    drawConnections();
+    if (!bubble || (bubble !== bubbles[connected] && bubble !== bubbles[connected - 1])) return;
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
     connections.setPointerCapture(event.pointerId);
     connectWord(bubble);
   });
@@ -386,8 +401,15 @@
     return Array.from(text.normalize('NFC'));
   }
 
+  function showReflection() {
+    overlay.replaceChildren();
+    overlay.hidden = true;
+    reflection.hidden = false;
+    releaseTimer = setTimeout(endRitual, 4000);
+  }
+
   function dissolveWish(text) {
-    if(reduced.matches){endRitual();return;}
+    if(reduced.matches){showReflection();return;}
     const phrase = document.createElement('div');
     phrase.className = 'wish-phrase';
     const glyphs = [];
@@ -439,7 +461,7 @@
     // First let the visitor read their centered wish, then shake, then dissolve.
     setTimeout(()=>phrase.classList.add('shaking'),1000);
     setTimeout(()=>phrase.classList.add('dissolving'),1650);
-    releaseTimer = setTimeout(endRitual, 5350);
+    releaseTimer = setTimeout(showReflection, 5350);
   }
   input.addEventListener('input',()=>input.setCustomValidity(''));
   form.addEventListener('submit',event=>{
@@ -455,14 +477,20 @@
     showPage(wishPage, mapPage, 'map-heading');
   });
   document.getElementById('next-wish').addEventListener('click', endRitual);
-  skipGesture.addEventListener('click', () => {
+  function leaveGesture(nextPage, heading) {
     clearTimeout(gestureTimer);
     clearConnectionHint();
     drag = null;
-    showPage(gesturePage, mapPage, 'map-heading');
+    showPage(gesturePage, nextPage, heading);
+  }
+  document.getElementById('back-to-wish').addEventListener('click', () => {
+    leaveGesture(wishPage, 'wish-heading');
+  });
+  skipGesture.addEventListener('click', () => {
+    leaveGesture(mapPage, 'map-heading');
   });
   openMap.addEventListener('click', () => {
-    showPage(gesturePage, mapPage, 'map-heading');
+    leaveGesture(mapPage, 'map-heading');
   });
   document.getElementById('wish-again').addEventListener('click', () => {
     showPage(mapPage, wishPage, 'wish-heading');

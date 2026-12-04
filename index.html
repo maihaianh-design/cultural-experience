@@ -70,15 +70,25 @@
         <textarea id="wish-input" placeholder="Viết lời nguyện của bạn..." rows="4" maxlength="280" required></textarea>
         <button class="send" type="submit">Gửi <span aria-hidden="true">↑</span></button>
       </form>
+      <p class="wish-reflection" id="wish-reflection" role="status" hidden>
+        <span>Đôi khi, điều ta nguyện theo hương khói</span>
+        <span>là chút tâm tình gửi cho nhân gian.</span>
+      </p>
     </section>
     <div class="wish-overlay" id="wish-overlay" aria-hidden="true" hidden></div>
     <footer class="footer"><span>HÌNH HÀI CỦA NHỮNG ĐIỀU GỬI GẮM</span><span>願 · NGUYỆN</span></footer>
   </main>
   <main class="page wish-page" id="gesture-page" hidden>
     <div class="gesture-blackout" aria-hidden="true"></div>
-    <header class="topline"><span>NGUYỆN</span><div class="ritual-nav"><button class="skip-ritual" id="skip-gesture" type="button">Bỏ qua <span class="sr-only">cảnh lạy và đến bản đồ</span></button><span>03 / 04</span></div></header>
+    <header class="topline">
+      <div class="wish-nav">
+        <button class="back" id="back-to-wish" type="button" aria-label="Quay lại trang nhập lời nguyện"><span aria-hidden="true">←</span></button>
+        <span class="wish-brand">NGUYỆN</span>
+      </div>
+      <div class="ritual-nav"><button class="skip-ritual" id="skip-gesture" type="button">Bỏ qua <span class="sr-only">cảnh lạy và đến bản đồ</span></button><span>03 / 04</span></div>
+    </header>
     <section class="ritual-content" aria-labelledby="gesture-heading">
-      <h1 class="sr-only" id="gesture-heading" tabindex="-1">Hương tàn, nguyện bất tan</h1>
+      <h1 class="sr-only" id="gesture-heading" tabindex="-1">Hương tàn, nguyện chẳng tan</h1>
       <div class="gesture-stage" id="gesture-stage">
         <div class="gesture-glyphs" aria-hidden="true">香<br>盡<br>願<br>不<br>散</div>
         <div class="hands" role="img" aria-label="Hai tay chắp lại, lật úp rồi tách sang hai bên">
@@ -100,11 +110,12 @@
           <button class="word-bubble" style="--x:44%;--y:9%" type="button"><span aria-hidden="true">香</span> Hương</button>
           <button class="word-bubble" style="--x:20%;--y:36%" type="button"><span aria-hidden="true">盡</span> Tàn</button>
           <button class="word-bubble" style="--x:73%;--y:28%" type="button"><span aria-hidden="true">願</span> Nguyện</button>
-          <button class="word-bubble" style="--x:78%;--y:61%" type="button"><span aria-hidden="true">不</span> Bất</button>
+          <button class="word-bubble" style="--x:78%;--y:61%" type="button"><span aria-hidden="true">不</span> Chẳng</button>
           <button class="word-bubble" style="--x:28%;--y:86%" type="button"><span aria-hidden="true">散</span> Tan</button>
         </div>
       </div>
       <div class="gesture-actions">
+        <p class="gesture-instruction" id="gesture-instruction" hidden>Kéo từ ô Hương để nối các chữ theo thứ tự.</p>
         <button class="ritual-link" id="open-map" type="button" hidden>Đến bản đồ <span aria-hidden="true">→</span></button>
       </div>
     </section>
