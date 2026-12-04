@@ -16,6 +16,7 @@
   let position = { x: 0, y: 0 };
   let pointer = null;
   let solved = false;
+  let puzzleTransition;
 
   function movementBounds() {
     const rect = art.getBoundingClientRect();
@@ -71,19 +72,33 @@
     success.hidden = false;
     instruction.textContent = 'Nét đi lạc đã tìm được chỗ.';
     movable.tabIndex = -1;
-    setTimeout(() => {
+    puzzleTransition = setTimeout(() => {
       puzzlePage.classList.add('leaving');
-      setTimeout(() => {
-        puzzlePage.hidden = true;
-        document.documentElement.classList.add('wish-mode');
-        document.body.classList.add('wish-mode');
-        themeColor.content = '#063fe5';
-        wishPage.hidden = false;
-        window.scrollTo(0, 0);
-        document.getElementById('wish-heading').focus({preventScroll:true});
-      }, reducedMotion.matches ? 0 : 380);
-    }, reducedMotion.matches ? 0 : 950);
+      puzzleTransition = setTimeout(() => {
+        leavePuzzle(wishPage, 'wish-heading');
+      }, reducedMotion.matches ? 0 : 950);
+    }, reducedMotion.matches ? 0 : 1550);
   }
+
+  function leavePuzzle(nextPage, heading) {
+    clearTimeout(puzzleTransition);
+    pointer = null;
+    movable.classList.remove('dragging');
+    puzzlePage.hidden = true;
+    document.documentElement.classList.add('wish-mode');
+    document.body.classList.add('wish-mode');
+    themeColor.content = '#063fe5';
+    nextPage.hidden = false;
+    window.scrollTo(0, 0);
+    document.getElementById(heading).focus({preventScroll:true});
+  }
+
+  document.getElementById('skip-puzzle').addEventListener('click', () => {
+    leavePuzzle(document.getElementById('map-page'), 'map-heading');
+  });
+  document.getElementById('next-puzzle').addEventListener('click', () => {
+    leavePuzzle(wishPage, 'wish-heading');
+  });
 
   function closeEnough() {
     return Math.hypot(position.x, position.y) <= (touchInput.matches ? 0.26 : SNAP_DISTANCE);
@@ -175,20 +190,194 @@
 (() => {
   const form = document.getElementById('wish-form');
   const input = document.getElementById('wish-input');
-  const released = document.getElementById('wish-released');
+  const wishPage = document.getElementById('wish-page');
+  const gesturePage = document.getElementById('gesture-page');
+  const mapPage = document.getElementById('map-page');
   const overlay = document.getElementById('wish-overlay');
+  const stage = document.getElementById('gesture-stage');
+  for (const pose of stage.querySelectorAll('.hands img')) {
+    pose.decode?.().catch(() => {});
+  }
+  const connections = document.getElementById('connections');
+  const bubbles = [...connections.querySelectorAll('.word-bubble')];
+  const canvas = document.getElementById('connection-lines');
+  const line = canvas.getContext('2d');
+  const openMap = document.getElementById('open-map');
+  const skipWish = document.getElementById('skip-wish');
+  const skipGesture = document.getElementById('skip-gesture');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const releasedHeading = document.getElementById('released-heading');
   let busy = false;
+  let releaseTimer;
+  let gestureTimer;
+  let connected = 0;
+  let drag = null;
+  let hintTimer;
+  let hintFrame;
+  let hintProgress = null;
 
-  function endRitual() {
+  function resetRitual() {
+    clearTimeout(releaseTimer);
     overlay.replaceChildren();
     overlay.hidden = true;
-    form.hidden = true;
-    released.hidden = false;
-    if (releasedHeading.getClientRects().length) releasedHeading.focus({preventScroll:true});
+    form.classList.remove('releasing');
+    form.inert = false;
     busy = false;
   }
+
+  function showPage(current, next, heading) {
+    current.hidden = true;
+    next.hidden = false;
+    window.scrollTo(0, 0);
+    document.getElementById(heading).focus({preventScroll:true});
+  }
+
+  function endRitual() {
+    connected = 0;
+    drag = null;
+    stage.classList.remove('opening');
+    stage.classList.add('joining');
+    connections.classList.remove('fading');
+    connections.hidden = true;
+    clearConnectionHint();
+    openMap.hidden = true;
+    skipGesture.hidden = false;
+    for (const bubble of bubbles) {
+      bubble.classList.remove('connected');
+      bubble.setAttribute('aria-pressed', 'false');
+    }
+    showPage(wishPage, gesturePage, 'gesture-heading');
+    gestureTimer = setTimeout(() => {
+      stage.classList.remove('joining');
+      connections.hidden = false;
+      drawConnections();
+      scheduleConnectionHint();
+    }, reduced.matches ? 0 : 1450);
+    resetRitual();
+  }
+
+  function drawConnections() {
+    if (!line || connections.hidden) return;
+    const bounds = connections.getBoundingClientRect();
+    const scale = window.devicePixelRatio || 1;
+    const width = Math.round(bounds.width * scale);
+    const height = Math.round(bounds.height * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    line.setTransform(scale, 0, 0, scale, 0, 0);
+    line.clearRect(0, 0, bounds.width, bounds.height);
+    line.strokeStyle = '#ff9aca';
+    line.setLineDash([]);
+    line.lineWidth = 2;
+    line.lineCap = 'round';
+    const points = bubbles.map(bubble => {
+      const rect = bubble.getBoundingClientRect();
+      return {x: rect.left + rect.width / 2 - bounds.left, y: rect.top + rect.height / 2 - bounds.top};
+    });
+    line.beginPath();
+    for (const point of points.slice(0, connected)) {
+      line.lineTo(point.x, point.y);
+    }
+    if (drag && connected) line.lineTo(drag.x - bounds.left, drag.y - bounds.top);
+    line.stroke();
+
+    if (hintProgress === null) return;
+    const progress = Math.min(hintProgress, points.length - 1);
+    const segment = Math.min(Math.floor(progress), points.length - 2);
+    const fraction = progress - segment;
+    const from = points[segment];
+    const to = points[segment + 1];
+    line.beginPath();
+    line.strokeStyle = 'rgba(255, 220, 238, .85)';
+    line.setLineDash([5, 6]);
+    for (const point of points.slice(0, segment + 1)) line.lineTo(point.x, point.y);
+    line.lineTo(from.x + (to.x - from.x) * fraction, from.y + (to.y - from.y) * fraction);
+    line.stroke();
+  }
+
+  function clearConnectionHint() {
+    clearTimeout(hintTimer);
+    if (hintFrame !== undefined) cancelAnimationFrame(hintFrame);
+    hintFrame = undefined;
+    hintProgress = null;
+  }
+
+  function scheduleConnectionHint() {
+    clearConnectionHint();
+    hintTimer = setTimeout(() => {
+      if (drag || connections.hidden || connected === bubbles.length) return;
+      if (reduced.matches) {
+        hintProgress = bubbles.length - 1;
+        drawConnections();
+        hintTimer = setTimeout(() => {
+          hintProgress = null;
+          drawConnections();
+        }, 2000);
+        return;
+      }
+      let started;
+      function trace(now) {
+        started ??= now;
+        const elapsed = now - started;
+        hintProgress = elapsed < 3500 ? elapsed / 625 : null;
+        drawConnections();
+        hintFrame = hintProgress === null ? undefined : requestAnimationFrame(trace);
+      }
+      hintFrame = requestAnimationFrame(trace);
+    }, 20000);
+  }
+
+  function connectWord(bubble) {
+    if (bubble !== bubbles[connected]) return;
+    bubble.classList.add('connected');
+    bubble.setAttribute('aria-pressed', 'true');
+    connected++;
+    scheduleConnectionHint();
+    if (connected === bubbles.length) {
+      clearConnectionHint();
+      drag = null;
+      connections.classList.add('fading');
+      gestureTimer = setTimeout(() => {
+        connections.hidden = true;
+        stage.classList.add('opening');
+        gestureTimer = setTimeout(() => {
+          openMap.hidden = false;
+          skipGesture.hidden = true;
+          openMap.focus({preventScroll:true});
+        }, reduced.matches ? 0 : 2600);
+      }, reduced.matches ? 0 : 750);
+    }
+    drawConnections();
+  }
+
+  connections.addEventListener('pointerdown', event => {
+    const bubble = event.target.closest('.word-bubble');
+    if (drag || connected === bubbles.length || event.button !== 0 ||
+        !bubble || (bubble !== bubbles[connected] && bubble !== bubbles[connected - 1])) return;
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    scheduleConnectionHint();
+    connections.setPointerCapture(event.pointerId);
+    connectWord(bubble);
+  });
+  connections.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    const bubble = document.elementFromPoint(drag.x, drag.y)?.closest('.word-bubble');
+    if (bubble === bubbles[connected]) connectWord(bubble);
+    else drawConnections();
+  });
+  connections.addEventListener('lostpointercapture', event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    scheduleConnectionHint();
+    drawConnections();
+  });
+  connections.addEventListener('click', event => {
+    if (event.detail === 0) connectWord(event.target.closest('.word-bubble'));
+  });
+  window.addEventListener('resize', drawConnections);
 
   function splitGraphemes(text) {
     if (typeof Intl.Segmenter === 'function') {
@@ -250,7 +439,7 @@
     // First let the visitor read their centered wish, then shake, then dissolve.
     setTimeout(()=>phrase.classList.add('shaking'),1000);
     setTimeout(()=>phrase.classList.add('dissolving'),1650);
-    setTimeout(endRitual,5350);
+    releaseTimer = setTimeout(endRitual, 5350);
   }
   input.addEventListener('input',()=>input.setCustomValidity(''));
   form.addEventListener('submit',event=>{
@@ -260,7 +449,22 @@
     busy=true;input.blur();form.classList.add('releasing');form.inert=true;
     dissolveWish(text);input.value='';
   });
-  document.getElementById('wish-again').addEventListener('click',()=>{
-    released.hidden=true;form.hidden=false;form.classList.remove('releasing');form.inert=false;busy=false;input.focus();
+  document.getElementById('back-to-puzzle').addEventListener('click', resetRitual);
+  skipWish.addEventListener('click', () => {
+    resetRitual();
+    showPage(wishPage, mapPage, 'map-heading');
+  });
+  document.getElementById('next-wish').addEventListener('click', endRitual);
+  skipGesture.addEventListener('click', () => {
+    clearTimeout(gestureTimer);
+    clearConnectionHint();
+    drag = null;
+    showPage(gesturePage, mapPage, 'map-heading');
+  });
+  openMap.addEventListener('click', () => {
+    showPage(gesturePage, mapPage, 'map-heading');
+  });
+  document.getElementById('wish-again').addEventListener('click', () => {
+    showPage(mapPage, wishPage, 'wish-heading');
   });
 })();

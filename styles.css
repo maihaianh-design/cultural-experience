@@ -14,14 +14,18 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--pink)}
 body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;color:var(--ink);overflow-x:hidden}
-h1,.topline > span:first-child,.wish-brand,#released-heading{font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em}
+h1,.topline > span:first-child,.wish-brand{font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em}
 button{font:inherit}
 .page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));position:relative;isolation:isolate}
+#puzzle-page{background:var(--pink)}
+#puzzle-page::before{content:"";position:absolute;inset:0;z-index:-1;background:url("assets/nhang.png") center / cover no-repeat;filter:grayscale(1) brightness(.8) contrast(3);mix-blend-mode:screen;opacity:.15;pointer-events:none}
 .topline,.footer{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:10px;letter-spacing:.16em;font-weight:700}
 .topline{position:relative;z-index:2}
 .footer{margin-top:auto;color:var(--muted);font-size:8px;letter-spacing:.09em;line-height:1.5}
 .puzzle{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0 12px}
 .copy{text-align:center;position:relative;z-index:2}
+#puzzle-page .copy{width:100%;container-type:inline-size}
+#puzzle-heading{white-space:nowrap;font-size:min(37px,5.7vw);font-size:min(37px,6.4cqw)}
 .eyebrow,.success-label{font-size:10px;font-weight:700;letter-spacing:.28em}
 h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weight:500}
 .copy p{font-size:13px;color:var(--muted);margin:0 auto;max-width:300px;line-height:1.5}
@@ -33,12 +37,19 @@ h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weig
 .movable{cursor:grab;touch-action:none;will-change:transform;outline:none}
 .movable:active{cursor:grabbing}
 #puzzle-page :is(.topline,.footer,.copy,.bottom-content){pointer-events:none}
-#puzzle-page .bottom-content button{pointer-events:auto}
+#puzzle-page button{pointer-events:auto}
+#puzzle-page.leaving button{pointer-events:none}
 .movable:focus-visible{outline:1px dashed rgba(255,255,255,.85);outline-offset:-6px}
 .floating{animation:float 3.8s ease-in-out infinite alternate;filter:drop-shadow(0 6px 9px rgba(65,1,92,.09))}
 .movable.dragging .floating{animation:none;filter:none}
 .finished{opacity:0;transition:opacity .55s ease;transform:scale(.985)}
-.art.solved .finished{opacity:1;transform:scale(1);transition:opacity .55s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
+.art.solved .finished{opacity:1;transform:scale(1);transition:opacity .2s ease;animation:puzzle-lock .85s ease-out both}
+@keyframes puzzle-lock{
+  0%{transform:scale(.965);filter:drop-shadow(0 0 0 transparent)}
+  33%{transform:scale(1.055);filter:drop-shadow(0 0 12px rgba(255,247,251,.65))}
+  65%{transform:scale(.995)}
+  100%{transform:scale(1);filter:drop-shadow(0 0 0 transparent)}
+}
 .art.solved .fixed,.art.solved .movable{opacity:0;pointer-events:none;transition:opacity .22s ease}
 .bottom-content{text-align:center;min-height:56px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;position:relative;z-index:2}
 .success p{font-size:15px;margin:9px 0 14px;letter-spacing:-.02em}
@@ -54,13 +65,21 @@ h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weig
 :root{--blue:#063fe5}
 html,body{transition:background .65s ease}
 body.wish-mode,html.wish-mode{background:var(--blue)}
-.page{transition:opacity .38s ease}
+.page{transition:opacity .95s ease-in-out}
 .page.leaving{opacity:0;pointer-events:none}
-.wish-page{min-height:100svh;background:var(--blue);overflow:hidden;animation:arrive .7s ease both}
+.wish-page{min-height:100svh;background:var(--blue);overflow:hidden;animation:arrive 1.2s ease-in-out both}
+.wish-page .topline{border-bottom:1px solid rgba(255,247,251,.42);padding-bottom:8px}
+.wish-page .footer{border-top:1px solid rgba(255,247,251,.32);padding-top:10px}
+#wish-page::before,#map-page::before{content:"";position:absolute;inset:0;background:url("assets/nhang.png") center / cover no-repeat;filter:grayscale(1) brightness(.8) contrast(3);mix-blend-mode:screen;pointer-events:none}
+#wish-page::before{opacity:.13;mask-image:linear-gradient(90deg,#000,transparent 34%,transparent 66%,#000)}
+#wish-page{animation-duration:1.5s}
 .wish-content{flex:1;display:grid;place-items:center;position:relative;min-height:0;padding:28px 0;z-index:1}
-.wish-form,.wish-released{grid-area:1/1;width:min(100%,480px);text-align:center}
+.wish-form{grid-area:1/1;width:min(100%,480px);text-align:center}
 .wish-form{container-type:inline-size}
-.wish-form h1,.wish-released h2{line-height:1.16;font-weight:500;margin:0 0 28px;outline:none}
+.wish-form h1{position:relative;isolation:isolate}
+.wish-form h1::before{content:"";position:absolute;z-index:-1;inset:10% 0 -8%;background:linear-gradient(100deg,rgba(25,28,112,.88),rgba(25,28,112,.25) 82%,transparent);transform:translateX(-3%)}
+.wish-form h1::after{content:"";position:absolute;inset:4% 1% -14% 2%;border:1px solid rgba(255,247,251,.42);clip-path:polygon(0 0,22% 0,22% 3px,3px 3px,3px calc(100% - 3px),76% calc(100% - 3px),76% 100%,0 100%);pointer-events:none}
+.wish-form h1{line-height:1.16;font-weight:500;margin:0 0 28px;outline:none}
 .wish-form h1{font-size:min(36px,6.5vw);font-size:min(36px,7.4cqw)}
 .wish-form textarea{width:100%;min-height:144px;padding:18px;border:1px solid rgba(255,255,255,.65);border-radius:2px;background:rgba(255,255,255,.065);color:white;font:inherit;font-size:18px;line-height:1.55;resize:none;outline:none;display:block;transition:background .2s,border-color .2s}
 .wish-form textarea::placeholder{color:rgba(255,255,255,.63)}
@@ -72,15 +91,91 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 .wish-form.releasing textarea{color:transparent;border-color:transparent;background:transparent}
 .wish-page .footer,.wish-page .topline{z-index:3;position:relative}
 .wish-nav{display:flex;align-items:center}
+.ritual-nav{display:flex;align-items:center;gap:clamp(4px,2vw,12px);white-space:nowrap}
+.skip-ritual{min-height:44px;padding:0 5px;border:0;background:transparent;color:var(--muted);letter-spacing:.04em;cursor:pointer}
+.skip-ritual:hover,.skip-ritual:focus-visible{color:var(--ink)}
+.skip-next{color:var(--ink)}
 .back{display:grid;place-items:center;width:44px;height:44px;margin-left:-12px;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
 .back:hover,.back:focus-visible{color:var(--ink)}
-.wish-released{animation:arrive 1.25s ease both}
-.wish-released h2{margin-bottom:16px}
-.wish-released p{font-size:16px;line-height:1.5;color:var(--muted);margin:0 0 30px}
-.wish-released button{border:0;border-bottom:1px solid rgba(255,255,255,.6);background:none;color:white;cursor:pointer;font-size:13px;padding:12px 0;min-height:44px}
+.ritual-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.ritual-content h1{margin:0}
+.ritual-content h1:focus{outline:none}
+#gesture-page{background:#191c70;--hands-opening:1.45s 1.15s cubic-bezier(.45,0,.35,1) both}
+#gesture-page .ritual-content{position:relative;z-index:1}
+.gesture-blackout{position:fixed;inset:0;background:#000;clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%);pointer-events:none}
+#gesture-page:has(.gesture-stage.opening) .gesture-blackout{animation:gesture-blackout var(--hands-opening)}
+@keyframes gesture-blackout{
+  to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+}
+.gesture-stage{position:relative;width:min(100%,440px,70svh);height:clamp(330px,68svh,650px);display:grid;place-items:center}
+.gesture-stage::before,.gesture-stage::after{content:"";position:absolute;pointer-events:none}
+.gesture-stage::before{inset:12% 13% 8% 16%;background:rgba(6,63,229,.34)}
+.gesture-stage::after{inset:8% 17% 12% 12%;border:1px solid rgba(255,247,251,.38)}
+.gesture-stage.opening::before,.gesture-stage.opening::after{animation:fade-gesture-glyphs var(--hands-opening)}
+.gesture-glyphs{position:absolute;color:rgba(255,247,251,.23);font-family:serif;font-size:clamp(55px,12svh,112px);line-height:.96;pointer-events:none;transition:opacity .45s ease}
+.gesture-stage.joining .gesture-glyphs{opacity:0}
+.hands{display:grid;place-items:center;width:92%;aspect-ratio:3508/4961;isolation:isolate;pointer-events:none}
+.prayer-hands,.turn-pose,.turned-hands{grid-area:1/1;display:block;width:100%;height:auto}
+.turn-pose,.turned-hands{width:96%;opacity:0;mix-blend-mode:plus-lighter}
+.prayer-hands,.turned-hands{display:grid}
+.hand{grid-area:1/1;display:block;width:100%;height:auto}
+.hand-left{clip-path:inset(0 50% 0 0);--side:-1;transform-origin:27% 77%}
+.hand-right{clip-path:inset(0 0 0 50%);--side:1;transform-origin:73% 77%}
+.gesture-stage.joining .prayer-hands .hand{animation:join-prayer-hands 1.45s cubic-bezier(.45,0,.25,1) both}
+@keyframes join-prayer-hands{
+  0%,18%{transform:translateX(calc(var(--side) * 22%)) rotate(calc(var(--side) * 12deg))}
+  100%{transform:none}
+}
+.gesture-stage.opening .prayer-hands{animation:turn-prayer-hands .22s linear both}
+.gesture-stage.opening .turn-pose{animation:turn-hands-frame .44s var(--frame-delay) linear both}
+.gesture-stage.opening .turned-hands{animation:arrive .22s .88s linear both}
+.gesture-stage.opening .turned-hands .hand{animation:separate-hands var(--hands-opening)}
+.gesture-stage.opening .gesture-glyphs{animation:fade-gesture-glyphs var(--hands-opening)}
+@keyframes separate-hands{to{transform:translateX(calc(var(--side) * (50vw + 24px)))}}
+@keyframes turn-prayer-hands{to{opacity:0;transform:scaleY(.85)}}
+@keyframes turn-hands-frame{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes fade-gesture-glyphs{to{opacity:0}}
+.connections{position:absolute;inset:0;animation:arrive .3s ease both}
+.connections.fading{pointer-events:none;animation:dissolve-bubbles .65s ease both}
+@keyframes dissolve-bubbles{to{opacity:0;filter:blur(9px);transform:translateY(-10px)}}
+#connection-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.word-bubble{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;align-items:center;gap:.35em;min-height:44px;padding:4px 9px;border:1px solid var(--ink);background:rgba(220,41,122,.61);color:var(--ink);font-size:clamp(11px,3.25vw,17px);text-transform:uppercase;cursor:pointer;touch-action:none;user-select:none}
+.word-bubble span{font-family:serif;font-size:2em;line-height:1.15}
+.word-bubble{animation:float-bubble 3.8s ease-in-out infinite alternate}
+.word-bubble:nth-of-type(2n){animation-duration:4.4s;animation-delay:-1.4s;animation-direction:alternate-reverse}
+.word-bubble:nth-of-type(3n){animation-delay:-2.1s}
+.word-bubble.connected{background:var(--pink);animation-play-state:paused}
+.word-bubble.connected::after{content:"";position:absolute;inset:-1px;border:1px solid #ffdcee;pointer-events:none;animation:connection-ripple .55s ease-out both}
+@keyframes connection-ripple{
+  from{opacity:1;transform:scale(.98);box-shadow:0 0 12px #ff9aca}
+  to{opacity:0;transform:scale(1.28);box-shadow:0 0 20px #ff9aca}
+}
+@keyframes float-bubble{
+  from{transform:translate(calc(-50% - 3px),calc(-50% + 3px))}
+  to{transform:translate(calc(-50% + 3px),calc(-50% - 3px))}
+}
+@media(prefers-reduced-motion:reduce){.word-bubble,.word-bubble.connected::after,.art.solved .finished{animation:none}}
+.word-bubble:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.gesture-actions{position:relative;z-index:3;display:grid;place-items:center;min-height:44px}
+.ritual-link{min-height:44px;padding:10px 0;border:0;border-bottom:1px solid currentColor;background:transparent;color:var(--ink);cursor:pointer}
+.ritual-link span{margin-left:8px}
+#map-page::before{opacity:.15;mask-image:linear-gradient(145deg,#000,transparent 57%,#000)}
+#map-page .ritual-content{flex:0 0 auto;width:min(100%,560px);min-height:min(48svh,360px);margin:auto;position:relative;isolation:isolate;border:1px solid rgba(255,247,251,.65);background:linear-gradient(145deg,rgba(25,28,112,.9),rgba(25,28,112,.58))}
+#map-page .ritual-content::before{content:"";position:absolute;z-index:-1;inset:12px;background:linear-gradient(145deg,transparent 52%,var(--blue) 52% 79%,transparent 79%);opacity:.75;pointer-events:none}
+#map-page .ritual-content::after{content:"";position:absolute;inset:8px -7px -7px 8px;border-right:2px solid var(--pink);border-bottom:2px solid var(--pink);pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  .connections,.connections.fading,.gesture-stage.joining .prayer-hands .hand{animation:none}
+  .gesture-stage.opening .prayer-hands,.gesture-stage.opening .turn-pose,.gesture-stage.opening .turned-hands{animation:none}
+  .gesture-stage.opening .prayer-hands{opacity:0}
+  .gesture-stage.opening .turned-hands{opacity:1}
+  .gesture-stage.opening .turned-hands .hand{animation:none;transform:translateX(calc(var(--side) * (50vw + 24px)))}
+  .gesture-stage.opening .gesture-glyphs{animation:none;opacity:0}
+  .gesture-stage.opening::before,.gesture-stage.opening::after{animation:none;opacity:0}
+  #gesture-page:has(.gesture-stage.opening) .gesture-blackout{animation:none;clip-path:none}
+}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @keyframes arrive{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.wish-page,.wish-released{animation:none}.page{transition:none}}
+@media(prefers-reduced-motion:reduce){.wish-page{animation:none}.page{transition:none}}
 
 
 
