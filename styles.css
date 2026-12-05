@@ -235,10 +235,24 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 .hall-route-end h2,.hall-route-end p{margin:0}
 .hall-route-end p{max-width:43ch;color:var(--muted);font-size:clamp(14px,2vw,17px);line-height:1.55}
 .footer.map-footer{justify-content:center;text-align:center;font-size:clamp(16px,3.5vw,21px);letter-spacing:.02em}
-.digital-zine-link{display:grid;justify-items:center;width:min(100%,240px);padding:8px 12px 14px;color:var(--ink);text-decoration:none}
-.digital-zine-link img{display:block;width:min(100%,190px);height:auto;transition:transform .35s ease-out}
-.digital-zine-link>span{padding:8px 12px;border:1px solid currentColor}
-.digital-zine-link:hover img,.digital-zine-link:focus-visible img{transform:translateY(-5px)}
+.digital-zine-link{display:grid;justify-items:center;width:min(100%,240px);padding:6px 14px 14px;color:var(--ink);text-decoration:none;cursor:pointer}
+.digital-zine-link img{--zine-glow-low:rgba(255,247,251,.08);--zine-glow-high:rgba(255,247,251,.52);display:block;width:min(100%,174px);height:auto;animation:zine-hands-float 4.8s ease-in-out infinite,zine-hands-halo 1s ease-in-out infinite}
+.digital-zine-link>span{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;transition:color .3s ease}
+.digital-zine-link:is(:hover,:focus-visible,:active) img{--zine-glow-low:rgba(255,247,251,.36);--zine-glow-high:rgba(255,247,251,.65)}
+.digital-zine-link:is(:hover,:focus-visible,:active)>span{color:var(--ink)}
+.digital-zine-link:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
+@keyframes zine-hands-float{
+  0%,100%{transform:none}
+  50%{transform:translateY(-6px) rotate(.6deg)}
+}
+@keyframes zine-hands-halo{
+  0%,100%{filter:drop-shadow(0 0 2px var(--zine-glow-low)) drop-shadow(0 0 6px rgba(255,154,202,.05))}
+  50%{filter:drop-shadow(0 0 6px var(--zine-glow-high)) drop-shadow(0 0 15px rgba(255,154,202,.25))}
+}
+@media(prefers-reduced-motion:reduce){
+  .digital-zine-link img{animation:none}
+  .digital-zine-link:is(:hover,:focus-visible,:active) img{filter:drop-shadow(0 0 10px var(--zine-glow-high))}
+}
 .district-map{width:min(100%,860px);margin:clamp(38px,7vw,84px) auto 0}
 .district-map figcaption{margin-bottom:12px;font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:clamp(20px,4vw,36px);letter-spacing:.02em}
 .district-map-hint{margin:0 0 12px;color:var(--muted);font-size:13px}
