@@ -13,21 +13,25 @@
   const fixedBounds = {left:14 / 690, right:678 / 690, top:13 / 650, bottom:626 / 650};
   const SNAP_DISTANCE = 0.20;
   const touchInput = window.matchMedia('(pointer: coarse)');
+  const visualViewport = window.visualViewport;
   let position = { x: 0, y: 0 };
   let pointer = null;
   let solved = false;
   let hasMoved = false;
   let puzzleTransition;
+  let boundsFrame = 0;
 
   function movementBounds(rect = art.getBoundingClientRect(), margin = 18) {
-    const viewportWidth = document.documentElement.clientWidth;
-    const viewportHeight = window.innerHeight;
+    const left = visualViewport?.offsetLeft ?? 0;
+    const top = visualViewport?.offsetTop ?? 0;
+    const viewportWidth = visualViewport?.width ?? document.documentElement.clientWidth;
+    const viewportHeight = visualViewport?.height ?? window.innerHeight;
     // Use the visible stroke bounds inside the transparent image.
     return {
-      minX: (margin - rect.left) / rect.width - floatingBounds.left,
-      maxX: (viewportWidth - margin - rect.left) / rect.width - floatingBounds.right,
-      minY: (margin - rect.top) / rect.height - floatingBounds.top,
-      maxY: (viewportHeight - margin - rect.top) / rect.height - floatingBounds.bottom
+      minX: (left + margin - rect.left) / rect.width - floatingBounds.left,
+      maxX: (left + viewportWidth - margin - rect.left) / rect.width - floatingBounds.right,
+      minY: (top + margin - rect.top) / rect.height - floatingBounds.top,
+      maxY: (top + viewportHeight - margin - rect.top) / rect.height - floatingBounds.bottom
     };
   }
 
@@ -39,7 +43,7 @@
     if (!rect.width || !rect.height) return [];
     const bob = 10 + rect.width * .028;
     const clearance = bob + 12;
-    const b = movementBounds(rect, Math.max(18, bob));
+    const b = movementBounds(rect, bob + 8);
     return [
       {...b, maxX: Math.min(b.maxX, fixedBounds.left - floatingBounds.right - clearance / rect.width)},
       {...b, minX: Math.max(b.minX, fixedBounds.right - floatingBounds.left + clearance / rect.width)},
@@ -185,7 +189,8 @@
 
   position = randomSpawn();
   render();
-  window.addEventListener('resize', () => {
+  function updatePuzzleBounds() {
+    boundsFrame = 0;
     if (puzzlePage.hidden || solved || pointer) return;
     const b = movementBounds();
     position.x = Math.max(b.minX, Math.min(b.maxX, position.x));
@@ -196,7 +201,18 @@
       position = randomSpawn();
     }
     render();
-  });
+  }
+
+  function queuePuzzleBoundsUpdate() {
+    if (!boundsFrame && !puzzlePage.hidden && !solved) {
+      boundsFrame = requestAnimationFrame(updatePuzzleBounds);
+    }
+  }
+
+  window.addEventListener('resize', queuePuzzleBoundsUpdate);
+  window.addEventListener('scroll', queuePuzzleBoundsUpdate, {passive:true});
+  visualViewport?.addEventListener('resize', queuePuzzleBoundsUpdate);
+  visualViewport?.addEventListener('scroll', queuePuzzleBoundsUpdate);
 })();
 
 

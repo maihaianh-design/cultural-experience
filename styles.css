@@ -17,7 +17,7 @@ body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;col
 h1,.topline > span:first-child,.wish-brand{font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em}
 button{font:inherit}
 .page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));position:relative;isolation:isolate}
-#puzzle-page{background:var(--pink)}
+#puzzle-page{background:var(--pink);overflow:clip}
 #puzzle-page::before{content:"";position:absolute;inset:0;z-index:-1;background:url("assets/nhang.png") center / cover no-repeat;filter:grayscale(1) brightness(.8) contrast(3);mix-blend-mode:screen;opacity:.15;pointer-events:none}
 .topline,.footer{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:10px;letter-spacing:.16em;font-weight:700}
 .topline{position:relative;z-index:2}
@@ -30,7 +30,7 @@ button{font:inherit}
 h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weight:500}
 .copy p{font-size:13px;color:var(--muted);margin:0 auto;max-width:300px;line-height:1.5}
 .scene{position:relative;width:100%;flex:1 0 auto;min-height:clamp(250px,51svh,530px);margin:8px auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.art{position:absolute;left:50%;top:50%;width:min(75vw,36svh,350px);aspect-ratio:690/650;transform:translate(-50%,-50%)}
+.art{position:absolute;left:50%;top:50%;width:min(84vw,41svh,380px);aspect-ratio:690/650;transform:translate(-50%,-50%)}
 .art.solved{transform:translate(-50%,-50%) scale(1.12);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 #puzzle-page:has(.art.solved) #instruction{visibility:hidden}
 .piece,.movable{position:absolute;inset:0;width:100%;height:100%}
@@ -283,7 +283,7 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
   .page{padding:clamp(24px,3.2vw,44px)}
   .puzzle{padding:34px 0 14px}
   .scene{min-height:clamp(350px,60svh,640px);margin:0 auto}
-  .art{width:min(620px,58vw,58svh)}
+  .art{width:min(670px,62vw,61svh)}
   h1{font-size:clamp(30px,3.2vw,37px)}
   .copy p{max-width:none;font-size:14px}
   .bottom-content{min-height:70px}
@@ -295,7 +295,7 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 @media(max-height:540px) and (orientation:landscape){
   .puzzle{padding:12px 0 8px}
   .scene{min-height:190px}
-  .art{width:min(38vw,45svh,310px)}
+  .art{width:min(42vw,49svh,340px)}
   .wish-content{padding:16px 0}
   .wish-form h1{font-size:min(26px,6.5vw);font-size:min(26px,7.4cqw);margin-bottom:12px}
   .wish-form textarea{min-height:96px;height:96px}
