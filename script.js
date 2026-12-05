@@ -2,33 +2,32 @@
   const art = document.getElementById('art');
   const movable = document.getElementById('movable');
   const success = document.getElementById('success');
-  const instruction = document.getElementById('instruction');
   const puzzlePage = document.getElementById('puzzle-page');
   const wishPage = document.getElementById('wish-page');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const puzzleThemeColor = themeColor.content;
-  const puzzleInstruction = instruction.textContent;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const MIN_SPAWN_DISTANCE = 0.55;
+  // Alpha bounds in the original 690 × 650 artwork.
+  const floatingBounds = {left:117 / 690, right:630 / 690, top:135 / 650, bottom:639 / 650};
+  const fixedBounds = {left:14 / 690, right:678 / 690, top:13 / 650, bottom:626 / 650};
   const SNAP_DISTANCE = 0.20;
   const touchInput = window.matchMedia('(pointer: coarse)');
   let position = { x: 0, y: 0 };
   let pointer = null;
   let solved = false;
+  let hasMoved = false;
   let puzzleTransition;
 
-  function movementBounds() {
-    const rect = art.getBoundingClientRect();
-    const margin = 18;
+  function movementBounds(rect = art.getBoundingClientRect(), margin = 18) {
     const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = window.innerHeight;
     // Use the visible stroke bounds inside the transparent image.
     return {
-      minX: (margin - rect.left) / rect.width - 117 / 690,
-      maxX: (viewportWidth - margin - rect.left) / rect.width - 630 / 690,
-      minY: (margin - rect.top) / rect.height - 135 / 650,
-      maxY: (viewportHeight - margin - rect.top) / rect.height - 639 / 650
+      minX: (margin - rect.left) / rect.width - floatingBounds.left,
+      maxX: (viewportWidth - margin - rect.left) / rect.width - floatingBounds.right,
+      minY: (margin - rect.top) / rect.height - floatingBounds.top,
+      maxY: (viewportHeight - margin - rect.top) / rect.height - floatingBounds.bottom
     };
   }
 
@@ -36,25 +35,35 @@
     return min + Math.random() * (max - min);
   }
 
-  function randomSpawn() {
-    const b = movementBounds();
-    let farthest = { x: 0, y: 0 };
-    let farthestDistance = -Infinity;
+  function spawnRegions(rect) {
+    if (!rect.width || !rect.height) return [];
+    const bob = 10 + rect.width * .028;
+    const clearance = bob + 12;
+    const b = movementBounds(rect, Math.max(18, bob));
+    return [
+      {...b, maxX: Math.min(b.maxX, fixedBounds.left - floatingBounds.right - clearance / rect.width)},
+      {...b, minX: Math.max(b.minX, fixedBounds.right - floatingBounds.left + clearance / rect.width)},
+      {...b, maxY: Math.min(b.maxY, fixedBounds.top - floatingBounds.bottom - clearance / rect.height)},
+      {...b, minY: Math.max(b.minY, fixedBounds.bottom - floatingBounds.top + clearance / rect.height)}
+    ].filter(region => region.minX <= region.maxX && region.minY <= region.maxY);
+  }
 
-    for (let i = 0; i < 100; i++) {
-      const candidate = {
-        x: randomBetween(b.minX, b.maxX),
-        y: randomBetween(b.minY, b.maxY)
-      };
-      const distance = Math.hypot(candidate.x, candidate.y);
-      if (distance >= MIN_SPAWN_DISTANCE) return candidate;
-      if (distance > farthestDistance) {
-        farthest = candidate;
-        farthestDistance = distance;
-      }
+  function randomSpawn() {
+    art.style.maxWidth = '';
+    let rect = art.getBoundingClientRect();
+    let regions = spawnRegions(rect);
+    // On a tight viewport, reserve enough space for the two pieces to stay apart.
+    while (!regions.length && rect.width > 40) {
+      art.style.maxWidth = `${rect.width * .88}px`;
+      rect = art.getBoundingClientRect();
+      regions = spawnRegions(rect);
     }
 
-    return farthest;
+    const region = regions[Math.floor(Math.random() * regions.length)] ?? movementBounds(rect);
+    return {
+      x: randomBetween(region.minX, region.maxX),
+      y: randomBetween(region.minY, region.maxY)
+    };
   }
 
   function render() {
@@ -70,7 +79,6 @@
     render();
     art.classList.add('solved');
     success.hidden = false;
-    instruction.textContent = 'Nét đi lạc đã tìm được chỗ.';
     movable.tabIndex = -1;
     puzzleTransition = setTimeout(() => {
       puzzlePage.classList.add('leaving');
@@ -113,9 +121,9 @@
     puzzlePage.classList.remove('leaving');
     art.classList.remove('solved');
     success.hidden = true;
-    instruction.textContent = puzzleInstruction;
     movable.tabIndex = 0;
     solved = false;
+    hasMoved = false;
     window.scrollTo(0, 0);
     position = randomSpawn();
     render();
@@ -141,6 +149,7 @@
 
   movable.addEventListener('pointermove', event => {
     if (!pointer || pointer.id !== event.pointerId || solved) return;
+    hasMoved = true;
     position.x = pointer.originalX + (event.clientX - pointer.startX) / pointer.width;
     position.y = pointer.originalY + (event.clientY - pointer.startY) / pointer.height;
     const b = movementBounds();
@@ -163,6 +172,7 @@
     const steps = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, -.05], ArrowDown: [0, .05] };
     if (steps[event.key]) {
       event.preventDefault();
+      hasMoved = true;
       position.x += steps[event.key][0];
       position.y += steps[event.key][1];
       render();
@@ -176,10 +186,15 @@
   position = randomSpawn();
   render();
   window.addEventListener('resize', () => {
-    if (solved || pointer) return;
+    if (puzzlePage.hidden || solved || pointer) return;
     const b = movementBounds();
     position.x = Math.max(b.minX, Math.min(b.maxX, position.x));
     position.y = Math.max(b.minY, Math.min(b.maxY, position.y));
+    if (!hasMoved && !spawnRegions(art.getBoundingClientRect()).some(region =>
+      position.x >= region.minX && position.x <= region.maxX &&
+      position.y >= region.minY && position.y <= region.maxY)) {
+      position = randomSpawn();
+    }
     render();
   });
 })();
@@ -209,6 +224,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hallRoute = mapPage.querySelector('.hall-route');
   const hallStops = [...hallRoute.querySelectorAll('.hall-stop')];
+  const districtMaps = hallRoute.querySelectorAll('.district-map');
   const mapHeader = mapPage.querySelector('.topline');
   let hallFramePending = false;
   hallRoute.classList.add('reveal-enabled');
@@ -228,6 +244,11 @@
     }
     for (const stop of hallStops) {
       stop.classList.toggle('in-view', stop === activeStop);
+    }
+    for (const map of districtMaps) {
+      if (!map.classList.contains('in-view') && map.getBoundingClientRect().top < window.innerHeight * .84) {
+        map.classList.add('in-view');
+      }
     }
   }
 
