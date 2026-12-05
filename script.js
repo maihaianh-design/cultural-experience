@@ -204,10 +204,44 @@
   const bubbles = [...connections.querySelectorAll('.word-bubble')];
   const canvas = document.getElementById('connection-lines');
   const line = canvas.getContext('2d');
-  const openMap = document.getElementById('open-map');
   const skipWish = document.getElementById('skip-wish');
   const skipGesture = document.getElementById('skip-gesture');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const hallRoute = mapPage.querySelector('.hall-route');
+  const hallStops = [...hallRoute.querySelectorAll('.hall-stop')];
+  const mapHeader = mapPage.querySelector('.topline');
+  let hallFramePending = false;
+  hallRoute.classList.add('reveal-enabled');
+
+  function updateHallDetails() {
+    hallFramePending = false;
+    if (mapPage.hidden) return;
+    let activeStop = hallStops[0];
+    if (window.scrollY > 1) {
+      activeStop = null;
+      const headerBottom = mapHeader.getBoundingClientRect().bottom;
+      const midpoint = window.innerHeight / 2;
+      for (const stop of hallStops) {
+        const bounds = stop.getBoundingClientRect();
+        if (bounds.top <= midpoint && bounds.bottom > headerBottom) activeStop = stop;
+      }
+    }
+    for (const stop of hallStops) {
+      stop.classList.toggle('in-view', stop === activeStop);
+    }
+  }
+
+  function queueHallUpdate() {
+    if (mapPage.hidden || hallFramePending) return;
+    hallFramePending = true;
+    requestAnimationFrame(updateHallDetails);
+  }
+
+  window.addEventListener('scroll', queueHallUpdate, {passive:true});
+  window.addEventListener('resize', queueHallUpdate);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(queueHallUpdate).observe(mapPage);
+  }
   let busy = false;
   let releaseTimer;
   let gestureTimer;
@@ -231,10 +265,16 @@
     current.hidden = true;
     next.hidden = false;
     window.scrollTo(0, 0);
+    if (next === mapPage) queueHallUpdate();
     document.getElementById(heading).focus({preventScroll:true});
   }
 
   function endRitual() {
+    resetRitual();
+    enterGesture(wishPage);
+  }
+
+  function enterGesture(currentPage) {
     connected = 0;
     drag = null;
     stage.classList.remove('opening');
@@ -243,13 +283,11 @@
     connections.hidden = true;
     gestureInstruction.hidden = true;
     clearConnectionHint();
-    openMap.hidden = true;
-    skipGesture.hidden = false;
     for (const bubble of bubbles) {
       bubble.classList.remove('connected');
       bubble.setAttribute('aria-pressed', 'false');
     }
-    showPage(wishPage, gesturePage, 'gesture-heading');
+    showPage(currentPage, gesturePage, 'gesture-heading');
     gestureTimer = setTimeout(() => {
       stage.classList.remove('joining');
       connections.hidden = false;
@@ -257,7 +295,6 @@
       drawConnections();
       scheduleConnectionHint();
     }, reduced.matches ? 0 : 1450);
-    resetRitual();
   }
 
   function drawConnections() {
@@ -356,9 +393,7 @@
         connections.hidden = true;
         stage.classList.add('opening');
         gestureTimer = setTimeout(() => {
-          openMap.hidden = false;
-          skipGesture.hidden = true;
-          openMap.focus({preventScroll:true});
+          leaveGesture(mapPage, 'map-heading');
         }, reduced.matches ? 0 : 2600);
       }, reduced.matches ? 0 : 750);
     }
@@ -486,12 +521,14 @@
   document.getElementById('back-to-wish').addEventListener('click', () => {
     leaveGesture(wishPage, 'wish-heading');
   });
-  skipGesture.addEventListener('click', () => {
-    leaveGesture(mapPage, 'map-heading');
+  document.getElementById('back-to-gesture').addEventListener('click', () => {
+    enterGesture(mapPage);
   });
-  openMap.addEventListener('click', () => {
+  function skipToMap() {
     leaveGesture(mapPage, 'map-heading');
-  });
+  }
+  skipGesture.addEventListener('click', skipToMap);
+  document.getElementById('next-gesture').addEventListener('click', skipToMap);
   document.getElementById('wish-again').addEventListener('click', () => {
     showPage(mapPage, wishPage, 'wish-heading');
   });

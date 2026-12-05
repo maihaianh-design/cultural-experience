@@ -85,7 +85,11 @@
         <button class="back" id="back-to-wish" type="button" aria-label="Quay lại trang nhập lời nguyện"><span aria-hidden="true">←</span></button>
         <span class="wish-brand">NGUYỆN</span>
       </div>
-      <div class="ritual-nav"><button class="skip-ritual" id="skip-gesture" type="button">Bỏ qua <span class="sr-only">cảnh lạy và đến bản đồ</span></button><span>03 / 04</span></div>
+      <div class="ritual-nav">
+        <button class="skip-ritual" id="skip-gesture" type="button">Bỏ qua <span class="sr-only">cảnh lạy và đến bản đồ</span></button>
+        <button class="skip-ritual skip-next" id="next-gesture" type="button">Skip <span class="sr-only">đến trang Chợ Lớn</span><span aria-hidden="true">→</span></button>
+        <span>03 / 04</span>
+      </div>
     </header>
     <section class="ritual-content" aria-labelledby="gesture-heading">
       <h1 class="sr-only" id="gesture-heading" tabindex="-1">Hương tàn, nguyện chẳng tan</h1>
@@ -116,15 +120,107 @@
       </div>
       <div class="gesture-actions">
         <p class="gesture-instruction" id="gesture-instruction" hidden>Kéo từ ô Hương để nối các chữ theo thứ tự.</p>
-        <button class="ritual-link" id="open-map" type="button" hidden>Đến bản đồ <span aria-hidden="true">→</span></button>
       </div>
     </section>
   </main>
   <main class="page wish-page" id="map-page" hidden>
-    <header class="topline"><span>NGUYỆN</span><span>04 / 04</span></header>
-    <section class="ritual-content" aria-labelledby="map-heading">
-      <h1 id="map-heading" tabindex="-1">Bản đồ</h1>
-      <button class="ritual-link" id="wish-again" type="button">Gửi một lời nguyện khác</button>
+    <header class="topline">
+      <div class="wish-nav">
+        <button class="back" id="back-to-gesture" type="button" aria-label="Quay lại trang nối chữ"><span aria-hidden="true">←</span></button>
+        <span class="wish-brand">NGUYỆN</span>
+      </div>
+      <span>04 / 04</span>
+    </header>
+    <section class="hall-route" aria-labelledby="map-heading">
+      <h1 id="map-heading" tabindex="-1">Chợ lớn - Quận 5</h1>
+      <p class="hall-intro">Men theo những nẻo đường Chợ Lớn, tìm đến những nơi người ta gửi gắm lời nguyện.</p>
+      <article class="hall-stop hall-minh-huong in-view" aria-labelledby="hall-minh-huong">
+        <div class="hall-landmark">
+          <div class="hall-photo" aria-hidden="true"></div>
+          <h2 id="hall-minh-huong"><span class="hall-name"><span lang="zh-Hant">明鄉嘉盛會館</span> <span class="hall-name-vi">Đình Minh Hương Gia Thạnh</span></span></h2>
+        </div>
+        <div class="hall-detail">
+          <p>Nơi thờ Thành Hoàng và tưởng niệm các bậc tiền hiền của cộng đồng Minh Hương, thể hiện lòng biết ơn và sự gìn giữ nguồn cội.</p>
+          <p>Tọa lạc tại 380 Trần Hưng Đạo, Chợ Lớn.</p>
+        </div>
+      </article>
+      <article class="hall-stop hall-nghia-an" aria-labelledby="hall-nghia-an">
+        <div class="hall-landmark">
+          <div class="hall-photo" aria-hidden="true"></div>
+          <h2 id="hall-nghia-an"><span class="hall-name"><span lang="zh-Hant">義安會館</span> Nghĩa An Hội Quán</span></h2>
+        </div>
+        <div class="hall-detail">
+          <p>Hội quán của cộng đồng người Hoa Triều Châu, thờ Quan Công – biểu tượng của lòng trung nghĩa và chữ tín, gắn với mong cầu công việc hanh thông.</p>
+          <p>Tọa lạc tại 678 Nguyễn Trãi, Chợ Lớn.</p>
+        </div>
+      </article>
+      <article class="hall-stop hall-tue-thanh" aria-labelledby="hall-tue-thanh">
+        <div class="hall-landmark">
+          <div class="hall-photo" aria-hidden="true"></div>
+          <h2 id="hall-tue-thanh"><span class="hall-name"><span lang="zh-Hant">穗城會館</span> Tuệ Thành Hội Quán</span></h2>
+        </div>
+        <div class="hall-detail">
+          <p>Hội quán của cộng đồng người Hoa Quảng Đông, thờ Thiên Hậu Thánh Mẫu – vị nữ thần bảo hộ người đi biển và che chở cộng đồng di dân.</p>
+          <p>Tọa lạc tại 710 Nguyễn Trãi, Chợ Lớn.</p>
+        </div>
+      </article>
+      <article class="hall-stop hall-on-lang" aria-labelledby="hall-on-lang">
+        <div class="hall-landmark">
+          <div class="hall-photo" aria-hidden="true"></div>
+          <h2 id="hall-on-lang"><span class="hall-name"><span lang="zh-Hant">溫陵會館</span> Ôn Lăng Hội Quán</span></h2>
+        </div>
+        <div class="hall-detail">
+          <p>Hội quán của cộng đồng người Hoa Phúc Kiến gốc Tuyền Châu, thờ Thiên Hậu và Quan Âm, gắn với mong cầu bình an, sức khỏe và hạnh phúc gia đình.</p>
+          <p>Tọa lạc tại 12 Lão Tử, Chợ Lớn.</p>
+        </div>
+      </article>
+      <section class="district-one" aria-labelledby="district-one-heading">
+        <h2 id="district-one-heading" class="district-heading">Quận 1</h2>
+        <p class="hall-intro">Từ Chợ Lớn về trung tâm Sài Gòn, những dấu tích ấy tiếp nối qua mái chùa, phòng tranh và nhịp sống nơi chợ.</p>
+        <article class="hall-stop hall-phung-son" aria-labelledby="hall-phung-son">
+          <div class="hall-landmark">
+            <div class="hall-photo" aria-hidden="true"></div>
+            <h2 id="hall-phung-son"><span class="hall-name"><span lang="zh-Hant">鳳山寺</span> Phụng Sơn Tự</span></h2>
+          </div>
+          <div class="hall-detail">
+            <p>Ngôi chùa của cộng đồng người Hoa Phúc Kiến, khởi dựng từ một ngôi miếu nhỏ. Mái cong và những nét chạm trong chánh điện lưu dấu nghệ thuật chùa Hoa giữa Sài Gòn.</p>
+            <p>Tọa lạc tại 338–340 Nguyễn Công Trứ.</p>
+          </div>
+        </article>
+        <article class="hall-stop hall-ba-an" aria-labelledby="hall-ba-an">
+          <div class="hall-landmark">
+            <div class="hall-photo" aria-hidden="true"></div>
+            <h2 id="hall-ba-an"><span class="hall-name"><span lang="ta">மாரியம்மன் கோவில்</span> Chùa Bà Ấn</span></h2>
+          </div>
+          <div class="hall-detail">
+            <p>Đền Hindu thờ nữ thần Mariamman, gắn với cộng đồng người Ấn gốc Tamil. Nơi đây cũng đón người Việt đến thắp hương, gửi gắm mong cầu bình an và sức khỏe.</p>
+            <p>Tọa lạc tại 45 Trương Định.</p>
+          </div>
+        </article>
+        <article class="hall-stop hall-my-thuat" aria-labelledby="hall-my-thuat">
+          <div class="hall-landmark">
+            <div class="hall-photo" aria-hidden="true"></div>
+            <h2 id="hall-my-thuat">Bảo tàng Mỹ thuật TP.HCM</h2>
+          </div>
+          <div class="hall-detail">
+            <p>Nằm trong một dinh thự mang nét kiến trúc Đông Dương, bảo tàng lưu giữ tranh, tượng và hiện vật mỹ thuật. Những ô kính màu và hành lang cũ cũng kể một phần câu chuyện của tòa nhà.</p>
+            <p>Tọa lạc tại 97A Phó Đức Chính.</p>
+          </div>
+        </article>
+        <article class="hall-stop hall-ben-thanh" aria-labelledby="hall-ben-thanh">
+          <div class="hall-landmark">
+            <div class="hall-photo" aria-hidden="true"></div>
+            <h2 id="hall-ben-thanh">Chợ Bến Thành</h2>
+          </div>
+          <div class="hall-detail">
+            <p>Dưới tháp đồng hồ quen thuộc là nhịp mua bán của Sài Gòn. Từ hàng vải, đồ thủ công đến các quầy ăn, mỗi lối chợ lưu một lát cắt đời sống thành phố.</p>
+            <p>Cửa Nam hướng ra đường Lê Lợi, phía quảng trường Quách Thị Trang.</p>
+          </div>
+        </article>
+      </section>
+      <div class="hall-route-end">
+        <button class="ritual-link" id="wish-again" type="button">Gửi một lời nguyện khác</button>
+      </div>
     </section>
   </main>
 </body>
