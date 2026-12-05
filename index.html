@@ -36,11 +36,12 @@
           <img class="piece finished" id="finished" src="assets/complete.png" alt="Chữ Nguyện đã ghép xong" draggable="false" />
         </div>
       </div>
+      <div class="puzzle-hint" id="puzzle-hint" aria-hidden="true" hidden><span></span></div>
 
       <div class="bottom-content" aria-live="polite">
         <div class="success" id="success" hidden>
           <span class="success-label">CHỮ NGUYỆN ĐÃ THÀNH HÌNH</span>
-          <p>Có điều gì bạn muốn gửi gắm?</p>
+          <p>Có những điều khó nói thành lời, ta gửi theo làn hương.</p>
 
         </div>
       </div>
@@ -72,7 +73,7 @@
       </form>
       <p class="wish-reflection" id="wish-reflection" role="status" hidden>
         <span>Đôi khi, điều ta nguyện theo hương khói</span>
-        <span>là chút tâm tình gửi cho nhân gian.</span>
+        <span>là chút tâm tình gửi lại cho nhân gian.</span>
       </p>
     </section>
     <div class="wish-overlay" id="wish-overlay" aria-hidden="true" hidden></div>
@@ -177,12 +178,16 @@
       <figure class="district-map">
         <figcaption>Bản đồ Chợ Lớn - Quận 5</figcaption>
         <p class="district-map-hint">Theo dấu hương qua phố. Chạm vào nơi bạn muốn ghé.</p>
+        <ul class="district-map-legend" aria-label="Chú giải bản đồ">
+          <li data-zine="in-zine">Địa điểm có trong Zine</li>
+          <li data-zine="explore">Địa điểm ngoài Zine để bạn tự khám phá thêm</li>
+        </ul>
         <div class="district-map-image">
           <img src="assets/map_q5.png" width="4088" height="3370" loading="lazy" alt="Sơ đồ vị trí Đình Minh Hương Gia Thạnh, Nghĩa An Hội Quán, Tuệ Thành Hội Quán và Ôn Lăng Hội Quán." />
-          <a class="district-map-link" style="--x:42.5%;--y:72.5%;--w:28%;--h:20.8%" href="https://www.google.com/maps/search/?api=1&amp;query=%C4%90%C3%ACnh+Minh+H%C6%B0%C6%A1ng+Gia+Th%E1%BA%A1nh%2C+380+Tr%E1%BA%A7n+H%C6%B0ng+%C4%90%E1%BA%A1o%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Đình Minh Hương Gia Thạnh trên Google Maps (mở trong tab mới)"></a>
-          <a class="district-map-link" style="--x:70.8%;--y:27.5%;--w:27%;--h:21.5%" href="https://www.google.com/maps/search/?api=1&amp;query=Ngh%C4%A9a+An+H%E1%BB%99i+Qu%C3%A1n%2C+678+Nguy%E1%BB%85n+Tr%C3%A3i%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Nghĩa An Hội Quán trên Google Maps (mở trong tab mới)"></a>
-          <a class="district-map-link" style="--x:42.3%;--y:43.3%;--w:28.7%;--h:21%" href="https://www.google.com/maps/search/?api=1&amp;query=Tu%E1%BB%87+Th%C3%A0nh+H%E1%BB%99i+Qu%C3%A1n%2C+710+Nguy%E1%BB%85n+Tr%C3%A3i%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Tuệ Thành Hội Quán trên Google Maps (mở trong tab mới)"></a>
-          <a class="district-map-link" style="--x:3.5%;--y:16.8%;--w:29%;--h:22.7%" href="https://www.google.com/maps/search/?api=1&amp;query=%C3%94n+L%C4%83ng+H%E1%BB%99i+Qu%C3%A1n%2C+12+L%C3%A3o+T%E1%BB%AD%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Ôn Lăng Hội Quán trên Google Maps (mở trong tab mới)"></a>
+          <a class="district-map-link" style="--x:42.5%;--y:72.5%;--w:28%;--h:20.8%" href="https://www.google.com/maps/search/?api=1&amp;query=%C4%90%C3%ACnh+Minh+H%C6%B0%C6%A1ng+Gia+Th%E1%BA%A1nh%2C+380+Tr%E1%BA%A7n+H%C6%B0ng+%C4%90%E1%BA%A1o%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Đình Minh Hương Gia Thạnh — có trong Zine. Mở trên Google Maps trong tab mới."></a>
+          <a class="district-map-link" style="--x:70.8%;--y:27.5%;--w:27%;--h:21.5%" href="https://www.google.com/maps/search/?api=1&amp;query=Ngh%C4%A9a+An+H%E1%BB%99i+Qu%C3%A1n%2C+678+Nguy%E1%BB%85n+Tr%C3%A3i%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Nghĩa An Hội Quán — có trong Zine. Mở trên Google Maps trong tab mới."></a>
+          <a class="district-map-link" style="--x:42.3%;--y:43.3%;--w:28.7%;--h:21%" href="https://www.google.com/maps/search/?api=1&amp;query=Tu%E1%BB%87+Th%C3%A0nh+H%E1%BB%99i+Qu%C3%A1n%2C+710+Nguy%E1%BB%85n+Tr%C3%A3i%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Tuệ Thành Hội Quán — có trong Zine. Mở trên Google Maps trong tab mới."></a>
+          <a class="district-map-link" style="--x:3.5%;--y:16.8%;--w:29%;--h:22.7%" href="https://www.google.com/maps/search/?api=1&amp;query=%C3%94n+L%C4%83ng+H%E1%BB%99i+Qu%C3%A1n%2C+12+L%C3%A3o+T%E1%BB%AD%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Ôn Lăng Hội Quán — có trong Zine. Mở trên Google Maps trong tab mới."></a>
         </div>
       </figure>
       <section class="district-one" aria-labelledby="district-one-heading">
@@ -231,12 +236,16 @@
         <figure class="district-map">
           <figcaption>Bản đồ Quận 1</figcaption>
           <p class="district-map-hint">Theo dấu hương qua phố. Chạm vào nơi bạn muốn ghé.</p>
+          <ul class="district-map-legend" aria-label="Chú giải bản đồ">
+            <li data-zine="in-zine">Địa điểm có trong Zine</li>
+            <li data-zine="explore">Địa điểm ngoài Zine để bạn tự khám phá thêm</li>
+          </ul>
           <div class="district-map-image">
             <img src="assets/map_q1.png" width="4088" height="3370" loading="lazy" alt="Sơ đồ vị trí Phụng Sơn Tự, Chùa Bà Ấn, Bảo tàng Mỹ thuật TP.HCM và Chợ Bến Thành." />
-            <a class="district-map-link" style="--x:5.4%;--y:51%;--w:26.3%;--h:22%" href="https://www.google.com/maps/search/?api=1&amp;query=Ph%E1%BB%A5ng+S%C6%A1n+T%E1%BB%B1%2C+338%E2%80%93340+Nguy%E1%BB%85n+C%C3%B4ng+Tr%E1%BB%A9%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Phụng Sơn Tự trên Google Maps (mở trong tab mới)"></a>
-            <a class="district-map-link" style="--x:67.8%;--y:18.2%;--w:26.3%;--h:17%" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%C3%B9a+B%C3%A0+%E1%BA%A4n+Mariamman%2C+45+Tr%C6%B0%C6%A1ng+%C4%90%E1%BB%8Bnh%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Chùa Bà Ấn Mariamman trên Google Maps (mở trong tab mới)"></a>
-            <a class="district-map-link" style="--x:37.5%;--y:66%;--w:29%;--h:22%" href="https://www.google.com/maps/search/?api=1&amp;query=B%E1%BA%A3o+t%C3%A0ng+M%E1%BB%B9+thu%E1%BA%ADt+TP.HCM%2C+97A+Ph%C3%B3+%C4%90%E1%BB%A9c+Ch%C3%ADnh%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Bảo tàng Mỹ thuật TP.HCM trên Google Maps (mở trong tab mới)"></a>
-            <a class="district-map-link" style="--x:67.2%;--y:46%;--w:30%;--h:21.5%" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%E1%BB%A3+B%E1%BA%BFn+Th%C3%A0nh%2C+%C4%91%C6%B0%E1%BB%9Dng+L%C3%AA+L%E1%BB%A3i%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Chợ Bến Thành trên Google Maps (mở trong tab mới)"></a>
+            <a class="district-map-link" style="--x:5.4%;--y:51%;--w:26.3%;--h:22%" href="https://www.google.com/maps/search/?api=1&amp;query=Ph%E1%BB%A5ng+S%C6%A1n+T%E1%BB%B1%2C+338%E2%80%93340+Nguy%E1%BB%85n+C%C3%B4ng+Tr%E1%BB%A9%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Phụng Sơn Tự — địa điểm khám phá thêm. Mở trên Google Maps trong tab mới."></a>
+            <a class="district-map-link" style="--x:67.8%;--y:18.2%;--w:26.3%;--h:17%" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%C3%B9a+B%C3%A0+%E1%BA%A4n+Mariamman%2C+45+Tr%C6%B0%C6%A1ng+%C4%90%E1%BB%8Bnh%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Chùa Bà Ấn Mariamman — có trong Zine. Mở trên Google Maps trong tab mới."></a>
+            <a class="district-map-link" style="--x:37.5%;--y:66%;--w:29%;--h:22%" href="https://www.google.com/maps/search/?api=1&amp;query=B%E1%BA%A3o+t%C3%A0ng+M%E1%BB%B9+thu%E1%BA%ADt+TP.HCM%2C+97A+Ph%C3%B3+%C4%90%E1%BB%A9c+Ch%C3%ADnh%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Bảo tàng Mỹ thuật TP.HCM — địa điểm khám phá thêm. Mở trên Google Maps trong tab mới."></a>
+            <a class="district-map-link" style="--x:67.2%;--y:46%;--w:30%;--h:21.5%" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%E1%BB%A3+B%E1%BA%BFn+Th%C3%A0nh%2C+%C4%91%C6%B0%E1%BB%9Dng+L%C3%AA+L%E1%BB%A3i%2C+ph%C6%B0%E1%BB%9Dng+B%E1%BA%BFn+Th%C3%A0nh%2C+TP.HCM" target="_blank" rel="noopener" aria-label="Chợ Bến Thành — địa điểm khám phá thêm. Mở trên Google Maps trong tab mới."></a>
           </div>
         </figure>
       </section>

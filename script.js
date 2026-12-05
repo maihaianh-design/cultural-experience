@@ -1,6 +1,8 @@
 (() => {
   const art = document.getElementById('art');
   const movable = document.getElementById('movable');
+  const floating = document.getElementById('floating');
+  const puzzleHint = document.getElementById('puzzle-hint');
   const success = document.getElementById('success');
   const puzzlePage = document.getElementById('puzzle-page');
   const wishPage = document.getElementById('wish-page');
@@ -20,6 +22,9 @@
   let hasMoved = false;
   let puzzleTransition;
   let boundsFrame = 0;
+  let puzzleHintTimer;
+  let puzzleHintEnd;
+  let puzzleHintFrame;
 
   function movementBounds(rect = art.getBoundingClientRect(), margin = 18) {
     const left = visualViewport?.offsetLeft ?? 0;
@@ -41,7 +46,7 @@
 
   function spawnRegions(rect) {
     if (!rect.width || !rect.height) return [];
-    const bob = 10 + rect.width * .028;
+    const bob = 18 + rect.width * .04;
     const clearance = bob + 12;
     const b = movementBounds(rect, bob + 8);
     return [
@@ -74,8 +79,48 @@
     movable.style.transform = `translate(${position.x * 100}%, ${position.y * 100}%)`;
   }
 
+  function hidePuzzleHint() {
+    clearTimeout(puzzleHintEnd);
+    if (puzzleHintFrame !== undefined) cancelAnimationFrame(puzzleHintFrame);
+    puzzleHintFrame = undefined;
+    puzzleHint.hidden = true;
+  }
+
+  function stopPuzzleHint() {
+    clearTimeout(puzzleHintTimer);
+    hidePuzzleHint();
+  }
+
+  function updatePuzzleHint() {
+    const target = art.getBoundingClientRect();
+    const source = floating.getBoundingClientRect();
+    const centerX = (floatingBounds.left + floatingBounds.right) / 2;
+    const centerY = (floatingBounds.top + floatingBounds.bottom) / 2;
+    const startX = source.left + source.width * centerX;
+    const startY = source.top + source.height * centerY;
+    const dx = target.left + target.width * centerX - startX;
+    const dy = target.top + target.height * centerY - startY;
+    puzzleHint.style.width = `${Math.hypot(dx, dy)}px`;
+    puzzleHint.style.transform = `translate(${startX}px, ${startY}px) rotate(${Math.atan2(dy, dx)}rad)`;
+    if (!reducedMotion.matches) puzzleHintFrame = requestAnimationFrame(updatePuzzleHint);
+  }
+
+  function showPuzzleHint() {
+    if (puzzlePage.hidden || solved || pointer || closeEnough()) return;
+    puzzleHint.hidden = false;
+    updatePuzzleHint();
+    puzzleHintEnd = setTimeout(hidePuzzleHint, 2800);
+    puzzleHintTimer = setTimeout(showPuzzleHint, 10000);
+  }
+
+  function schedulePuzzleHint() {
+    stopPuzzleHint();
+    puzzleHintTimer = setTimeout(showPuzzleHint, 10000);
+  }
+
   function finish() {
     if (solved) return;
+    stopPuzzleHint();
     solved = true;
     pointer = null;
     movable.classList.remove('dragging');
@@ -94,6 +139,7 @@
 
   function leavePuzzle(nextPage, heading) {
     clearTimeout(puzzleTransition);
+    stopPuzzleHint();
     pointer = null;
     movable.classList.remove('dragging');
     puzzlePage.hidden = true;
@@ -131,12 +177,14 @@
     window.scrollTo(0, 0);
     position = randomSpawn();
     render();
+    schedulePuzzleHint();
     movable.focus({preventScroll:true});
   });
 
   movable.addEventListener('pointerdown', event => {
-    if (solved || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (solved || pointer || (event.pointerType === 'mouse' && event.button !== 0)) return;
     event.preventDefault();
+    stopPuzzleHint();
     movable.setPointerCapture(event.pointerId);
     const rect = art.getBoundingClientRect();
     pointer = {
@@ -167,6 +215,7 @@
     pointer = null;
     movable.classList.remove('dragging');
     if (event.type === 'pointerup' && closeEnough()) finish();
+    else schedulePuzzleHint();
   }
   movable.addEventListener('pointerup', release);
   movable.addEventListener('pointercancel', release);
@@ -176,6 +225,7 @@
     const steps = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, -.05], ArrowDown: [0, .05] };
     if (steps[event.key]) {
       event.preventDefault();
+      schedulePuzzleHint();
       hasMoved = true;
       position.x += steps[event.key][0];
       position.y += steps[event.key][1];
@@ -184,11 +234,13 @@
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (closeEnough()) finish();
+      else schedulePuzzleHint();
     }
   });
 
   position = randomSpawn();
   render();
+  schedulePuzzleHint();
   function updatePuzzleBounds() {
     boundsFrame = 0;
     if (puzzlePage.hidden || solved || pointer) return;
