@@ -297,14 +297,41 @@
   let hallFramePending = false;
   hallRoute.classList.add('reveal-enabled');
 
+  if (!reduced.matches && CSS.supports('clip-path', 'polygon(evenodd, 0 0, 100% 0, 0 100%)')) {
+    for (const map of districtMaps) {
+      const image = map.querySelector('.district-map-image > img');
+      const links = [...map.querySelectorAll('.district-map-link')];
+      const outline = ['0 0', '100% 0', '100% 100%', '0 100%', '0 0'];
+      links.forEach((link, index) => {
+        const [x, y, width, height] = ['--x', '--y', '--w', '--h']
+          .map(property => parseFloat(link.style.getPropertyValue(property)));
+        const left = `${x}%`;
+        const top = `${y}%`;
+        const right = x + width;
+        const bottom = y + height;
+        outline.push(`${left} ${top}`, `${right}% ${top}`, `${right}% ${bottom}%`,
+          `${left} ${bottom}%`, `${left} ${top}`, '0 0');
+
+        const layer = image.cloneNode(false);
+        layer.className = 'district-map-place';
+        layer.alt = '';
+        layer.setAttribute('aria-hidden', 'true');
+        layer.style.clipPath = `inset(${top} ${100 - right}% ${100 - bottom}% ${left})`;
+        layer.style.setProperty('--place-delay', `${240 + index * 180}ms`);
+        image.parentElement.append(layer);
+      });
+      image.style.clipPath = `polygon(evenodd, ${outline.join(', ')})`;
+    }
+  }
+
   function updateHallDetails() {
     hallFramePending = false;
     if (mapPage.hidden) return;
+    const headerBottom = mapHeader.getBoundingClientRect().bottom;
+    const midpoint = window.innerHeight / 2;
     let activeStop = hallStops[0];
     if (window.scrollY > 1) {
       activeStop = null;
-      const headerBottom = mapHeader.getBoundingClientRect().bottom;
-      const midpoint = window.innerHeight / 2;
       for (const stop of hallStops) {
         const bounds = stop.getBoundingClientRect();
         if (bounds.top <= midpoint && bounds.bottom > headerBottom) activeStop = stop;
@@ -314,9 +341,8 @@
       stop.classList.toggle('in-view', stop === activeStop);
     }
     for (const map of districtMaps) {
-      if (!map.classList.contains('in-view') && map.getBoundingClientRect().top < window.innerHeight * .84) {
-        map.classList.add('in-view');
-      }
+      const bounds = map.getBoundingClientRect();
+      map.classList.toggle('in-view', bounds.top <= midpoint && bounds.bottom > headerBottom);
     }
   }
 

@@ -231,7 +231,14 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 .hall-detail p+p{margin-top:.85em}
 .hall-route.reveal-enabled .hall-detail{clip-path:inset(0);transform-origin:center bottom;transition:opacity .6s ease-out,transform .85s cubic-bezier(.2,.8,.25,1),clip-path .8s ease-out}
 .hall-route.reveal-enabled .hall-stop:not(.in-view) .hall-detail{opacity:0;transform:translateY(32px) scale(.96);clip-path:inset(0 0 35% 0);transition-duration:.5s;transition-timing-function:ease-in}
-.hall-route-end{display:grid;place-items:center;min-height:38svh;text-align:center}
+.hall-route-end{display:grid;justify-items:center;align-content:center;gap:14px;min-height:38svh;margin-top:clamp(48px,9vw,104px);padding:clamp(24px,6vw,68px) 12px 0;border-top:1px solid var(--muted);text-align:center}
+.hall-route-end h2,.hall-route-end p{margin:0}
+.hall-route-end p{max-width:43ch;color:var(--muted);font-size:clamp(14px,2vw,17px);line-height:1.55}
+.footer.map-footer{justify-content:center;text-align:center;font-size:clamp(16px,3.5vw,21px);letter-spacing:.02em}
+.digital-zine-link{display:grid;justify-items:center;width:min(100%,240px);padding:8px 12px 14px;color:var(--ink);text-decoration:none}
+.digital-zine-link img{display:block;width:min(100%,190px);height:auto;transition:transform .35s ease-out}
+.digital-zine-link>span{padding:8px 12px;border:1px solid currentColor}
+.digital-zine-link:hover img,.digital-zine-link:focus-visible img{transform:translateY(-5px)}
 .district-map{width:min(100%,860px);margin:clamp(38px,7vw,84px) auto 0}
 .district-map figcaption{margin-bottom:12px;font-family:Danta,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:clamp(20px,4vw,36px);letter-spacing:.02em}
 .district-map-hint{margin:0 0 12px;color:var(--muted);font-size:13px}
@@ -242,10 +249,14 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
 .district-map-legend li::before{content:"";width:18px;height:9px;flex:none;border:1px solid var(--ink);background:var(--legend-color)}
 .district-map-image{position:relative}
 .district-map img{display:block;width:100%;height:auto}
-.district-map-link{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
+.district-map-link{position:absolute;z-index:1;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
+.district-map-place{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s ease-in}
+.district-map:is(.in-view,:focus-within) .district-map-place{opacity:1;transition:opacity .72s cubic-bezier(.22,.65,.3,1) var(--place-delay)}
 .district-map-link:hover,.district-map-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px;background:rgba(255,247,251,.12)}
-.hall-route.reveal-enabled .district-map{transition:opacity .65s ease-out,transform .85s cubic-bezier(.2,.8,.25,1)}
-.hall-route.reveal-enabled .district-map:not(.in-view):not(:focus-within){opacity:0;transform:translateY(26px)}
+.hall-route.reveal-enabled .district-map{transition:opacity .6s ease-out}
+.hall-route.reveal-enabled .district-map > *{transition:transform .85s cubic-bezier(.2,.8,.25,1)}
+.hall-route.reveal-enabled .district-map:not(.in-view):not(:focus-within){opacity:0;pointer-events:none;transition:opacity .5s ease-in}
+.hall-route.reveal-enabled .district-map:not(.in-view):not(:focus-within) > *{transform:translateY(32px);transition:transform .5s ease-in}
 @media(max-width:620px){
   .hall-stop{gap:clamp(8px,2.5vw,15px)}
   .hall-landmark h2{font-size:clamp(13px,3.7vw,19px);padding:.45em .55em}
@@ -265,8 +276,8 @@ body.wish-mode,html.wish-mode{background:var(--blue)}
   #gesture-page:has(.gesture-stage.opening) .gesture-blackout{animation:none;background:var(--map-blue);clip-path:none}
   #map-page .topline{animation:none}
   .hall-photo{animation:none}
-  .hall-route.reveal-enabled .hall-detail,.hall-route.reveal-enabled .district-map{transition:none}
-  .hall-route.reveal-enabled .district-map:not(.in-view):not(:focus-within){transform:none}
+  .hall-route.reveal-enabled .hall-detail,.hall-route.reveal-enabled .district-map,.hall-route.reveal-enabled .district-map > *,.district-map:is(.in-view,:focus-within) .district-map-place{transition:none}
+  .hall-route.reveal-enabled .district-map:not(.in-view):not(:focus-within) > *{transform:none}
   .hall-route.reveal-enabled .hall-stop:not(.in-view) .hall-detail{transform:none;clip-path:none}
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
