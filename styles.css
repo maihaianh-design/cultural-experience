@@ -58,8 +58,8 @@ h1{margin:14px 0 8px;font-size:clamp(24px,6.5vw,32px);line-height:1.14;font-weig
   100%{transform:scale(1);filter:drop-shadow(0 0 0 transparent)}
 }
 .art.solved .fixed,.art.solved .movable{opacity:0;pointer-events:none;transition:opacity .22s ease}
-.bottom-content{text-align:center;min-height:56px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;position:relative;z-index:2}
-.success p{font-size:15px;margin:9px 0 14px;letter-spacing:-.02em}
+.bottom-content{text-align:center;width:100%;container-type:inline-size;min-height:56px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;position:relative;z-index:2}
+.success p{font-size:min(15px,3.2vw);font-size:min(15px,3.65cqw);margin:9px 0 14px;letter-spacing:-.02em;white-space:nowrap}
 .success button{border:1px solid rgba(255,255,255,.65);border-radius:40px;color:white;background:transparent;padding:10px 19px;cursor:pointer;font-size:12px;transition:background .2s,color .2s}
 .success button:hover{background:white;color:var(--pink)}
 .success button span{margin-left:12px}
